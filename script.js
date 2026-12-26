@@ -87,12 +87,42 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
   const location = document.getElementById("checkoutLocation").value.trim();
   const notes = document.getElementById("checkoutNotes").value.trim();
   if (!name || !phone || !location) { showToast("Please complete your name, phone and delivery location."); return; }
-  const lines = cart.map(function(item){ return "- " + item.name + " x " + item.quantity + " (" + (item.price ? "KSh " + item.price : "price on enquiry") + ")"; });
+  const lines = cart.map(function(item,index){
+    const priceText = item.price ? "KSh " + item.price : "Price to be confirmed";
+    return (index + 1) + ". " + item.name + "\n   Category: " + item.category + "\n   Quantity: " + item.quantity + "\n   Unit price: " + priceText;
+  });
   const orderId = crypto.randomUUID();
   const orderRef = "BINJO-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + orderId.slice(0,6).toUpperCase();
   const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,unit_price:item.price || null,quantity:item.quantity}; });
   const orderPayload = {id:orderId,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:cart.reduce(function(total,item){return total+item.quantity;},0),status:"new"};
-  const message = "Hello BINJO Home & Beyond, I would like to place an order enquiry.\\n\\nOrder reference: " + orderRef + "\\nCustomer: " + name + "\\nPhone: " + phone + "\\nDelivery location: " + location + "\\n\\nItems:\\n" + lines.join("\\n") + "\\n\\nOrder notes: " + (notes || "None") + "\\n\\nPlease confirm the total price, availability, delivery fee and payment instructions.";
+  const message = [
+    "*BINJO HOME & BEYOND*",
+    "_Elevate Your Everyday._",
+    "",
+    "Hello BINJO, I would like to place an order.",
+    "",
+    "*ORDER SUMMARY*",
+    "Order reference: " + orderRef,
+    "",
+    "*CUSTOMER DETAILS*",
+    "Name: " + name,
+    "Phone: " + phone,
+    "Delivery location: " + location,
+    "",
+    "*ITEMS ORDERED*",
+    lines.join("\n\n"),
+    "",
+    "*ADDITIONAL NOTES*",
+    notes || "None",
+    "",
+    "*PLEASE CONFIRM*",
+    "• Total price",
+    "• Product availability",
+    "• Delivery fee and estimated delivery time",
+    "• Payment instructions",
+    "",
+    "Thank you."
+  ].join("\n");
   const submitButton = document.querySelector("#checkoutForm button[type='submit']");
   if (submitButton) submitButton.disabled = true;
   const whatsappWindow = window.open("about:blank", "_blank");
