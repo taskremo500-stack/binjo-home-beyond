@@ -30,11 +30,31 @@ async function loadEnquiries(){
  if(!data.length){target.textContent="No customer enquiries yet.";return;}
  target.innerHTML=data.map(e=>'<div class="enquiry"><strong>'+escapeHtml(e.customer_name||"Customer")+'</strong> <span class="tag">'+escapeHtml(e.status||"new")+'</span><p>'+escapeHtml(e.customer_phone||"No phone")+(e.customer_email?" · "+escapeHtml(e.customer_email):"")+'</p><p>'+escapeHtml(e.message||"")+'</p><small>'+escapeHtml(new Date(e.created_at).toLocaleString())+'</small></div>').join("");
 }
+async function loadOrders(){
+ const target=$("orderList");target.textContent="Loading orders…";
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){target.textContent=error.message+" — Run the BINJO orders SQL setup in Supabase first.";return;}
+ if(!data.length){target.textContent="No website orders yet.";return;}
+ const statuses=["new","confirmed","preparing","dispatched","completed","cancelled"];
+ target.innerHTML=data.map(o=>{
+  const items=Array.isArray(o.items)?o.items:[];
+  const lines=items.map(item=>escapeHtml(item.name)+" × "+Number(item.quantity||0)).join("<br>");
+  return '<article class="enquiry order-card"><div class="section-head"><div><strong>'+escapeHtml(o.customer_name)+'</strong> <span class="tag">'+escapeHtml(o.id.slice(0,13).toUpperCase())+'</span></div><strong>'+escapeHtml(o.status)+'</strong></div><p><b>Phone:</b> '+escapeHtml(o.customer_phone)+' · <b>Delivery:</b> '+escapeHtml(o.delivery_location)+'</p><p><b>Items:</b><br>'+lines+'</p>'+(o.notes?'<p><b>Notes:</b> '+escapeHtml(o.notes)+'</p>':'')+'<small>'+escapeHtml(new Date(o.created_at).toLocaleString())+'</small><div class="order-status-control"><label for="status-'+o.id+'">Update status</label><select id="status-'+o.id+'" data-order-status="'+o.id+'">'+statuses.map(s=>'<option value="'+s+'" '+(s===o.status?'selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join("")+'</select></div></article>';
+ }).join("");
+}
+$("orderList").addEventListener("change",async e=>{
+ const select=e.target.closest("[data-order-status]");if(!select)return;
+ select.disabled=true;
+ const {error}=await db.from("orders").update({status:select.value}).eq("id",select.dataset.orderStatus);
+ select.disabled=false;
+ if(error){say("orderStatusMessage","Could not update order: "+error.message);return;}
+ say("orderStatusMessage","Order status updated.");await loadOrders();
+});
 async function enterDashboard(user){
  $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
  const role=user.app_metadata?.role;
  if(role!=="admin"){ $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");say("loginStatus","This account is signed in but does not have the admin role. Sign out, then sign in again after the role has been assigned.");return;}
- await Promise.all([loadProducts(),loadEnquiries()]);
+ await Promise.all([loadProducts(),loadEnquiries(),loadOrders()]);
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();say("loginStatus","Signing in…");
@@ -60,5 +80,5 @@ $("productList").addEventListener("click",async e=>{
  if(edit){const {data,error}=await db.from("products").select("*").eq("id",edit.dataset.edit).single();if(error){say("productStatus",error.message);return;}editingId=data.id;currentImageUrl=data.image_url||"";$("pName").value=data.name;$("pCategory").value=data.category;$("pDescription").value=data.description||"";$("pPrice").value=data.price??"";$("pActive").checked=!!data.is_active;$("pImage").value="";$("formTitle").textContent="Edit product";$("saveProductBtn").textContent="Update product";$("cancelEditBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
  if(del&&confirm("Delete this product?")){const {error}=await db.from("products").delete().eq("id",del.dataset.delete);if(error)say("productStatus",error.message);else{say("productStatus","Product deleted.");await loadProducts();}}
 });
-$("refreshProducts").addEventListener("click",loadProducts);$("refreshEnquiries").addEventListener("click",loadEnquiries);
+$("refreshProducts").addEventListener("click",loadProducts);$("refreshEnquiries").addEventListener("click",loadEnquiries);$("refreshOrders").addEventListener("click",loadOrders);
 (async()=>{const {data}=await db.auth.getSession();if(data.session)await enterDashboard(data.session.user);})();
