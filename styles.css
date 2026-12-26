@@ -83,3 +83,7 @@
 
 /* Customer product colour selection */
 .colour-picker-label{display:block;margin:16px 0 7px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#202b29}.colour-picker{display:block;width:100%;max-width:340px;padding:13px 14px;border:1px solid #cfc5b6;border-radius:3px;background:#fff;color:#202b29;font:14px "DM Sans",sans-serif;margin-bottom:16px}.product-modal-colours{font-size:13px;color:#625d54}.cart-item span{line-height:1.7}
+
+
+/* Print design photo upload and customer choices */
+.print-design-preview{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.print-design-thumb{display:inline-flex;flex-direction:column;gap:5px;width:104px;font-size:11px;color:#665f55}.print-design-thumb img{width:104px;height:104px;object-fit:cover;border:1px solid #ddd5c9;border-radius:4px}.print-design-heading{margin:18px 0 9px;font-size:13px}.customer-print-designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin:8px 0 18px}.customer-print-design{display:flex;flex-direction:column;gap:6px;border:1px solid #ddd5c9;padding:7px;border-radius:4px;cursor:pointer;font-size:12px}.customer-print-design:has(input:checked){border:2px solid #9a805e;background:#f7f2e9}.customer-print-design input{width:auto;margin:0 0 0 auto}.customer-print-design img{width:100%;aspect-ratio:1;object-fit:cover}.customer-print-design span{text-align:center}
