@@ -93,7 +93,7 @@ function renderProducts() {
   grid.innerHTML = shown.map(function(p) {
     const index = products.indexOf(p);
     const art = p.image ? '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
-    return '<article class="product-card"><div class="product-art">' + art + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
+    return '<article class="product-card"><div class="product-art">' + art + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '">Add to cart +</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
   }).join("");
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
 }
