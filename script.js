@@ -98,34 +98,37 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
   const trackingCode = Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("");
   const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,unit_price:item.price || null,quantity:item.quantity}; });
   const orderPayload = {id:orderId,tracking_code:trackingCode,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:cart.reduce(function(total,item){return total+item.quantity;},0),status:"new"};
+  const orderDate = new Date().toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" });
+  const totalQuantity = cart.reduce(function(total,item){ return total + item.quantity; },0);
   const message = [
-    "*BINJO HOME & BEYOND*",
+    "🏡 *BINJO HOME & BEYOND*",
     "_Elevate Your Everyday._",
     "",
-    "Hello BINJO, I would like to place an order.",
+    "🛍️ *NEW WEBSITE ORDER*",
+    "━━━━━━━━━━━━━━━━━━",
+    "*ORDER REFERENCE*",
+    "Tracking code: *" + trackingCode + "*",
+    "Order date: " + orderDate,
+    "Total units: " + totalQuantity,
     "",
-    "*ORDER SUMMARY*",
-    "Order tracking code: " + trackingCode,
-    "",
-    "*CUSTOMER DETAILS*",
+    "👤 *CUSTOMER DETAILS*",
     "Name: " + name,
     "Phone: " + phone,
     "Delivery location: " + location,
     "",
-    "*ITEMS ORDERED*",
-    lines.join("\n\n"),
+    "📦 *ITEMS ORDERED*",
+    lines.join("\\n\\n"),
     "",
-    "*ADDITIONAL NOTES*",
-    notes || "None",
+    "📝 *CUSTOMER NOTES*",
+    notes || "No additional notes",
     "",
-    "*PLEASE CONFIRM*",
-    "• Total price",
-    "• Product availability",
-    "• Delivery fee and estimated delivery time",
-    "• Payment instructions",
+    "━━━━━━━━━━━━━━━━━━",
+    "⚠️ *BINJO ADMIN ACTION*",
+    "Please confirm product availability, final prices, delivery fee and estimated delivery date with the customer.",
+    "Then update the order status in the BINJO Admin Dashboard.",
     "",
     "Thank you."
-  ].join("\n");
+  ].join("\\n"); 
   const submitButton = document.querySelector("#checkoutForm button[type='submit']");
   if (submitButton) submitButton.disabled = true;
   const whatsappWindow = window.open("about:blank", "_blank");
