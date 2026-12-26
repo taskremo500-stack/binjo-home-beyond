@@ -79,7 +79,7 @@ document.getElementById("cartItems").addEventListener("click",function(e) {
   if (btn.dataset.cartAction === "remove" || cart[i].quantity <= 0) cart.splice(i,1);
   saveCart();
 });
-document.getElementById("checkoutForm").addEventListener("submit",function(e) {
+document.getElementById("checkoutForm").addEventListener("submit",async function(e) {
   e.preventDefault();
   if (!cart.length) return;
   const name = document.getElementById("checkoutName").value.trim();
@@ -95,14 +95,18 @@ document.getElementById("checkoutForm").addEventListener("submit",function(e) {
   const message = "Hello BINJO Home & Beyond, I would like to place an order enquiry.\\n\\nOrder reference: " + orderRef + "\\nCustomer: " + name + "\\nPhone: " + phone + "\\nDelivery location: " + location + "\\n\\nItems:\\n" + lines.join("\\n") + "\\n\\nOrder notes: " + (notes || "None") + "\\n\\nPlease confirm the total price, availability, delivery fee and payment instructions.";
   const submitButton = document.querySelector("#checkoutForm button[type='submit']");
   if (submitButton) submitButton.disabled = true;
+  const whatsappWindow = window.open("about:blank", "_blank");
   try {
     const {error} = await db.from("orders").insert(orderPayload);
     if (error) throw error;
-    openWhatsApp(message);
+    if (whatsappWindow) whatsappWindow.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+    else openWhatsApp(message);
     showToast("Order enquiry saved. WhatsApp will open with your reference: " + orderRef);
   } catch (error) {
     console.error("Could not save order in BINJO:", error);
-    openWhatsApp(message + "\\n\\nPlease note: the website could not save this order automatically. Please confirm receipt with BINJO.");
+    const fallbackMessage = message + "\\n\\nPlease note: the website could not save this order automatically. Please confirm receipt with BINJO.";
+    if (whatsappWindow) whatsappWindow.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(fallbackMessage);
+    else openWhatsApp(fallbackMessage);
     showToast("WhatsApp opened, but the order was not saved to the admin dashboard. Please contact BINJO to confirm.");
   } finally {
     if (submitButton) submitButton.disabled = false;
