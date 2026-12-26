@@ -21,7 +21,7 @@
     <nav id="mainNav">
       <a href="#shop">Shop</a><a href="#categories">Collections</a><a href="#story">Our approach</a><a href="#contact">Contact</a>
     </nav>
-    <a class="cart-link" href="#shop">Bag <span id="cartCount">0</span></a>
+    <button class="cart-link" id="cartToggle" type="button">Cart <span id="cartCount">0</span></button>
   </header>
   <main>
     <section class="hero" aria-label="BINJO featured collections">
@@ -102,6 +102,12 @@
     <a class="brand footer-brand" href="#" aria-label="BINJO Home and Beyond home"><img class="brand-logo" src="https://i.postimg.cc/jjF6pfLc/Crowned-Crane-Golden-B-Emblem.png" alt="BINJO crowned crane B emblem"></a>
     <div class="footer-bottom"><span>© <span id="year"></span> BINJO Home &amp; Beyond</span><span>Kenya · Home · Living · Travel</span></div>
   </footer>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="cart-header"><div><p class="eyebrow">YOUR SELECTION</p><h2>Your shopping cart</h2></div><button class="cart-close" id="cartClose" type="button">×</button></div>
+    <div class="cart-items" id="cartItems"><p class="muted">Your cart is empty.</p></div>
+    <div class="cart-footer"><p id="cartSummary" class="muted">Add products you love to get started.</p><button class="button button-dark cart-checkout" id="cartCheckout" type="button" disabled>Enquire about cart on WhatsApp ↗</button></div>
+  </aside>
+  <div class="cart-backdrop" id="cartBackdrop"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
