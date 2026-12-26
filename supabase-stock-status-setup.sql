@@ -19,3 +19,11 @@ ALTER TABLE public.products
   ADD COLUMN IF NOT EXISTS available_colours text NOT NULL DEFAULT '';
 
 COMMENT ON COLUMN public.products.available_colours IS 'Comma-separated available product colours managed by the BINJO administrator.';
+
+
+-- BINJO product print design photos
+-- Run once in the BINJO Supabase SQL Editor.
+ALTER TABLE public.products
+  ADD COLUMN IF NOT EXISTS print_designs jsonb NOT NULL DEFAULT '[]'::jsonb;
+
+COMMENT ON COLUMN public.products.print_designs IS 'Array of customer-selectable print designs with name and image_url.';
