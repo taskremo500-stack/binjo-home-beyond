@@ -92,9 +92,12 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
     return (index + 1) + ". " + item.name + "\n   Category: " + item.category + "\n   Quantity: " + item.quantity + "\n   Unit price: " + priceText;
   });
   const orderId = crypto.randomUUID();
-  const orderRef = "BINJO-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + orderId.slice(0,6).toUpperCase();
+  const trackingAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const trackingRandom = new Uint8Array(12);
+  crypto.getRandomValues(trackingRandom);
+  const trackingCode = "BINJO-" + Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("").slice(0,6) + "-" + Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("").slice(6,12);
   const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,unit_price:item.price || null,quantity:item.quantity}; });
-  const orderPayload = {id:orderId,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:cart.reduce(function(total,item){return total+item.quantity;},0),status:"new"};
+  const orderPayload = {id:orderId,tracking_code:trackingCode,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:cart.reduce(function(total,item){return total+item.quantity;},0),status:"new"};
   const message = [
     "*BINJO HOME & BEYOND*",
     "_Elevate Your Everyday._",
@@ -102,7 +105,7 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
     "Hello BINJO, I would like to place an order.",
     "",
     "*ORDER SUMMARY*",
-    "Order reference: " + orderRef,
+    "Order tracking code: " + trackingCode,
     "",
     "*CUSTOMER DETAILS*",
     "Name: " + name,
@@ -131,7 +134,7 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
     if (error) throw error;
     if (whatsappWindow) whatsappWindow.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
     else openWhatsApp(message);
-    showToast("Order enquiry saved. WhatsApp will open with your reference: " + orderRef);
+    showToast("Order enquiry saved. Your tracking code is: " + trackingCode);
   } catch (error) {
     console.error("Could not save order in BINJO:", error);
     const fallbackMessage = message + "\\n\\nPlease note: the website could not save this order automatically. Please confirm receipt with BINJO.";
