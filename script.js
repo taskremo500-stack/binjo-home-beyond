@@ -49,7 +49,7 @@ function renderCart() {
     return;
   }
   items.innerHTML = cart.map(function(item,index) {
-    return '<article class="cart-item"><strong>' + item.name + '</strong><span>' + item.category + ' · ' + (item.price ? "KSh " + item.price : "Price on enquiry") + '</span><div class="cart-quantity"><button data-cart-action="minus" data-cart-index="' + index + '">−</button><b>' + item.quantity + '</b><button data-cart-action="plus" data-cart-index="' + index + '">+</button><button class="cart-remove" data-cart-action="remove" data-cart-index="' + index + '">Remove</button></div></article>';
+    return '<article class="cart-item"><strong>' + escapeProductText(item.name) + '</strong><span>' + escapeProductText(item.category) + ' · ' + (item.price ? "KSh " + item.price : "Price on enquiry") + (item.colour ? '<br>Colour: ' + escapeProductText(item.colour) : '') + '</span><div class="cart-quantity"><button data-cart-action="minus" data-cart-index="' + index + '">−</button><b>' + item.quantity + '</b><button data-cart-action="plus" data-cart-index="' + index + '">+</button><button class="cart-remove" data-cart-action="remove" data-cart-index="' + index + '">Remove</button></div></article>';
   }).join("");
   document.getElementById("cartSummary").textContent = count + " item(s) · Final price and availability will be confirmed by BINJO.";
 }
@@ -92,13 +92,13 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
   const trackingRandom = new Uint8Array(6);
   crypto.getRandomValues(trackingRandom);
   const trackingCode = Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("");
-  const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,unit_price:item.price || null,quantity:item.quantity}; });
+  const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,colour:item.colour || null,unit_price:item.price || null,quantity:item.quantity}; });
   const totalQuantity = cart.reduce(function(total,item){ return total + item.quantity; },0);
   const orderPayload = {id:orderId,tracking_code:trackingCode,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:totalQuantity,status:"new"};
   const orderDate = new Date().toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" });
   const itemRows = cart.map(function(item,index){
     const priceText = item.price ? "KSh " + item.price : "Price to be confirmed";
-    return (index + 1) + ". " + item.name + " | Qty: " + item.quantity + " | " + priceText;
+    return (index + 1) + ". " + item.name + (item.colour ? " | Colour: " + item.colour : "") + " | Qty: " + item.quantity + " | " + priceText;
   });
   const message = [
     "🏡 *BINJO HOME & BEYOND*",
@@ -163,20 +163,28 @@ function showProductDetails(productIndex) {
     : '<div class="product-modal-placeholder">BINJO</div>';
   const inStock = p.stock_status !== "sold_out";
   const stockLabel = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
+  const colourOptions = String(p.available_colours || "").split(",").map(function(c){return c.trim();}).filter(Boolean);
+  const colourPicker = colourOptions.length ? '<label class="colour-picker-label" for="modalProductColour">Choose a colour</label><select id="modalProductColour" class="colour-picker"><option value="">Select a colour</option>' + colourOptions.map(function(c){return '<option value="' + escapeProductText(c) + '">' + escapeProductText(c) + '</option>';}).join("") + '</select>' : "";
   document.getElementById("productModalContent").innerHTML =
-    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p>' + (p.available_colours ? '<p class="product-modal-colours"><strong>Available colours:</strong> ' + escapeProductText(p.available_colours) + '</p>' : '') + '<strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
+    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p>' + (p.available_colours ? '<p class="product-modal-colours"><strong>Available colours:</strong> ' + escapeProductText(p.available_colours) + '</p>' : '') + colourPicker + '<strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
   if (inStock) document.getElementById("modalAddToCart").addEventListener("click",function() {
+    const selectedColour = document.getElementById("modalProductColour");
+    const colour = selectedColour ? selectedColour.value : "";
+    if (selectedColour && !colour) { showToast("Please choose a colour first."); selectedColour.focus(); return; }
     const key = p.id || p.name;
-    const found = cart.find(function(item){ return item.key === key; });
+    const cartKey = key + (colour ? "::" + colour : "");
+    const found = cart.find(function(item){ return (item.cartKey || item.key) === cartKey; });
     if (found) found.quantity++;
-    else cart.push({key:key,name:p.name,category:p.category,price:p.price || "",quantity:1});
+    else cart.push({key:key,cartKey:cartKey,name:p.name,category:p.category,colour:colour,price:p.price || "",quantity:1});
     saveCart();
     closeProductModal();
     openCart();
     showToast(p.name + " added to your cart.");
   });
   document.getElementById("modalEnquire").addEventListener("click",function() {
-    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + ". Please confirm the current price, availability, photos and delivery options.");
+    const selectedColour = document.getElementById("modalProductColour");
+    if (selectedColour && !selectedColour.value) { showToast("Please choose a colour first."); selectedColour.focus(); return; }
+    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + (selectedColour ? " in " + selectedColour.value : "") + ". Please confirm the current price, availability, photos and delivery options.");
   });
   document.getElementById("productModalBackdrop").classList.add("open");
   document.getElementById("productModalBackdrop").setAttribute("aria-hidden","false");
@@ -212,10 +220,11 @@ grid.addEventListener("click", function(e) {
   if (addBtn) {
     const p = products[Number(addBtn.dataset.addCart)];
     if (!p || p.stock_status === "sold_out") { showToast("This product is currently sold out."); return; }
+    if (p.available_colours && String(p.available_colours).split(",").some(function(c){return c.trim();})) { showProductDetails(Number(addBtn.dataset.addCart)); return; }
     const key = p.id || p.name;
-    const found = cart.find(function(item){ return item.key === key; });
+    const found = cart.find(function(item){ return item.key === key && !item.colour; });
     if (found) found.quantity++;
-    else cart.push({key:key,name:p.name,category:p.category,price:p.price || "",quantity:1});
+    else cart.push({key:key,cartKey:key,name:p.name,category:p.category,colour:"",price:p.price || "",quantity:1});
     saveCart();
     openCart();
     showToast(p.name + " added to your cart.");
