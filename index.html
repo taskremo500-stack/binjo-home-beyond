@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BINJO Home & Beyond — thoughtful home, living and travel essentials in Kenya.">
+  <meta name="theme-color" content="#202b29">
+  <title>BINJO Home & Beyond | Elevate Your Everyday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">Thoughtful finds for home, living & travel · Kenya</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="BINJO Home and Beyond home">
+      <span class="brand-name">BINJO</span>
+      <span class="brand-sub">HOME &amp; BEYOND</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav id="mainNav">
+      <a href="#shop">Shop</a><a href="#categories">Collections</a><a href="#story">Our approach</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="cart-link" href="#shop">Bag <span id="cartCount">0</span></a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">THE EVERYDAY, ELEVATED</p>
+        <h1>Make room for<br><em>the good things.</em></h1>
+        <p class="hero-text">Considered essentials for softer bedrooms, welcoming living spaces and journeys worth taking.</p>
+        <a class="button button-dark" href="#shop">Explore the collection <span>↗</span></a>
+        <p class="hero-note">A curated shopping experience · Proudly serving Kenya</p>
+      </div>
+      <div class="hero-image" role="img" aria-label="Calm, warmly styled modern living room">
+        <div class="image-caption"><span>01 / THE HOME EDIT</span><span>Comfort meets character</span></div>
+      </div>
+    </section>
+    <section class="intro" id="story">
+      <p class="eyebrow">WELCOME TO BINJO</p>
+      <h2>Beautifully useful things.<br><em>Chosen for real life.</em></h2>
+      <p>From the bedroom to the living room, from everyday home comforts to travel essentials, we make it easier to find pieces you'll love using.</p>
+    </section>
+    <section class="categories section-wrap" id="categories">
+      <div class="section-heading"><div><p class="eyebrow">FIND YOUR SOMETHING</p><h2>Shop by collection</h2></div><span class="muted">A little more comfort, wherever you are.</span></div>
+      <div class="category-grid">
+        <button class="category-card cat-bedroom" data-category="Bedroom"><span>01</span><strong>Bedroom</strong><small>Rest, reset, repeat</small></button>
+        <button class="category-card cat-living" data-category="Living Room"><span>02</span><strong>Living room</strong><small>Make yourself at home</small></button>
+        <button class="category-card cat-bath" data-category="Bathroom"><span>03</span><strong>Bathroom</strong><small>Everyday little luxuries</small></button>
+        <button class="category-card cat-kitchen" data-category="Kitchen & Dining"><span>04</span><strong>Kitchen &amp; dining</strong><small>Made for gathering</small></button>
+        <button class="category-card cat-travel" data-category="Travel"><span>05</span><strong>Travel</strong><small>Ready when you are</small></button>
+        <button class="category-card cat-storage" data-category="Home Organisation"><span>06</span><strong>Home organisation</strong><small>Space for what matters</small></button>
+      </div>
+    </section>
+    <section class="shop-section section-wrap" id="shop">
+      <div class="section-heading shop-heading">
+        <div><p class="eyebrow">THE BINJO EDIT</p><h2>Explore our products</h2><p class="muted">Browse our opening collection. Product availability and prices will be confirmed before an order is accepted.</p></div>
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search products" aria-label="Search products"></label>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="All">All</button>
+        <button class="filter" data-filter="Bedroom">Bedroom</button>
+        <button class="filter" data-filter="Living Room">Living room</button>
+        <button class="filter" data-filter="Bathroom">Bathroom</button>
+        <button class="filter" data-filter="Kitchen & Dining">Kitchen &amp; dining</button>
+        <button class="filter" data-filter="Travel">Travel</button>
+        <button class="filter" data-filter="Home Organisation">Organisation</button>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <p class="catalogue-note">These are sample catalogue entries for website setup, not confirmed stock or supplier quotations. Final products, photos, prices and availability will be added after supplier verification.</p>
+    </section>
+    <section class="promise">
+      <div><span class="promise-icon">✳</span><h3>Curated with care</h3><p>Useful finds for the spaces and moments that matter.</p></div>
+      <div><span class="promise-icon">↗</span><h3>Easy to enquire</h3><p>Ask us about sizes, colours, availability and delivery.</p></div>
+      <div><span class="promise-icon">♡</span><h3>People-first service</h3><p>Clear communication from enquiry to delivery.</p></div>
+    </section>
+    <section class="cta" id="contact">
+      <div><p class="eyebrow">LET'S MAKE YOUR SPACE YOURS</p><h2>Found something<br><em>you love?</em></h2><p>Talk to us on WhatsApp to ask about a product or request the latest catalogue.</p></div>
+      <a class="button button-light" id="contactWhatsApp" href="#" target="_blank" rel="noopener">Chat with BINJO <span>↗</span></a>
+    </section>
+  </main>
+  <footer>
+    <a class="brand footer-brand" href="#"><span class="brand-name">BINJO</span><span class="brand-sub">HOME &amp; BEYOND</span></a>
+    <p>Elevate your everyday.</p>
+    <div class="footer-bottom"><span>© <span id="year"></span> BINJO Home &amp; Beyond</span><span>Kenya · Home · Living · Travel</span></div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
