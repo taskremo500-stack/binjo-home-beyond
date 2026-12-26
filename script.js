@@ -164,7 +164,7 @@ function showProductDetails(productIndex) {
   const inStock = p.stock_status !== "sold_out";
   const stockLabel = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
   document.getElementById("productModalContent").innerHTML =
-    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p><strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
+    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p>' + (p.available_colours ? '<p class="product-modal-colours"><strong>Available colours:</strong> ' + escapeProductText(p.available_colours) + '</p>' : '') + '<strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
   if (inStock) document.getElementById("modalAddToCart").addEventListener("click",function() {
     const key = p.id || p.name;
     const found = cart.find(function(item){ return item.key === key; });
@@ -264,7 +264,7 @@ renderCart();
   const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active,stock_status").eq("is_active",true).order("created_at",{ascending:false});
   if(error){console.warn("BINJO catalogue could not be refreshed from Supabase:",error.message);return;}
   if(data && data.length){
-    products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price,stock_status:p.stock_status||"in_stock"};});
+    products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price,stock_status:p.stock_status||"in_stock",available_colours:p.available_colours||""};});
     renderProducts();
   }
 })();
