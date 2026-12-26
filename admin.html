@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202b29"><title>BINJO Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ec;color:#202b29;font-family:"DM Sans",sans-serif}.top{background:#202b29;color:#f6f0e7;padding:20px 6%;display:flex;justify-content:space-between;align-items:center}.top strong{font:700 22px "Playfair Display",serif;letter-spacing:.12em}.top a{color:#e7d3b5;font-size:13px}.wrap{max-width:1100px;margin:36px auto;padding:0 20px}.panel{background:white;border:1px solid #e6dfd3;padding:24px;margin:18px 0;border-radius:8px}.panel h2{font:600 25px "Playfair Display",serif;margin:0 0 18px}.muted{color:#777;font-size:13px;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{display:block;font-size:12px;font-weight:600;margin:0 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #d9d2c6;border-radius:4px;background:#fff;font:14px "DM Sans",sans-serif;color:#202b29}textarea{min-height:85px;resize:vertical}.field{margin-bottom:14px}.btn{border:0;background:#202b29;color:#fff;padding:12px 18px;border-radius:3px;cursor:pointer;font-weight:600}.btn.alt{background:#e9e1d4;color:#202b29}.btn.danger{background:#9b3e35}.actions{display:flex;gap:9px;flex-wrap:wrap}.hidden{display:none!important}.status{padding:12px;background:#f0eee8;margin:12px 0;font-size:13px;white-space:pre-wrap}.item{display:flex;gap:14px;align-items:center;border-top:1px solid #eee8df;padding:13px 0}.item img{width:68px;height:68px;object-fit:cover;background:#eee}.item-main{flex:1;min-width:0}.item-main strong{display:block}.item-main small{color:#777}.item-actions{display:flex;gap:7px}.item-actions button{padding:8px 10px;font-size:11px}.enquiry{border-top:1px solid #eee8df;padding:13px 0}.enquiry p{margin:5px 0;font-size:13px}.tag{font-size:11px;color:#8a704d}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.section-head h2{margin-bottom:0}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:17px}.item{align-items:flex-start}.item-actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><strong>BINJO · ADMIN</strong><a href="index.html">View website ↗</a></header>
+<main class="wrap">
+<section class="panel" id="loginPanel"><h2>Administrator sign in</h2><p class="muted">Sign in with the administrator email and password you created in Supabase Authentication.</p><form id="loginForm"><div class="grid"><div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div></div><button class="btn">Sign in</button></form><div class="status" id="loginStatus" role="status"></div></section>
+<div id="dashboard" class="hidden">
+<div class="section-head"><div><p class="tag">PRIVATE ADMIN AREA</p><h1>Manage your shop</h1></div><button class="btn alt" id="logoutBtn">Sign out</button></div>
+<section class="panel"><h2 id="formTitle">Add a product</h2><form id="productForm">
+<div class="grid"><div class="field"><label for="pName">Product name</label><input id="pName" required maxlength="100"></div><div class="field"><label for="pCategory">Category</label><select id="pCategory"><option>Bedroom</option><option>Living Room</option><option>Bathroom</option><option>Kitchen &amp; Dining</option><option>Travel</option><option>Home Organisation</option></select></div></div>
+<div class="field"><label for="pDescription">Description</label><textarea id="pDescription" required maxlength="500"></textarea></div>
+<div class="grid"><div class="field"><label for="pPrice">Price (optional, KSh)</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="Leave blank to show price on enquiry"></div><div class="field"><label for="pImage">Product photo</label><input id="pImage" type="file" accept="image/*"></div></div>
+<div class="field"><label><input id="pActive" type="checkbox" checked style="width:auto;margin-right:7px"> Show this product on the public website</label></div>
+<div class="actions"><button class="btn" id="saveProductBtn">Save product</button><button class="btn alt hidden" type="button" id="cancelEditBtn">Cancel edit</button></div></form><div class="status" id="productStatus" role="status"></div></section>
+<section class="panel"><div class="section-head"><h2>Products</h2><button class="btn alt" id="refreshProducts">Refresh</button></div><div id="productList" class="muted">Loading products…</div></section>
+<section class="panel"><div class="section-head"><h2>Customer enquiries</h2><button class="btn alt" id="refreshEnquiries">Refresh</button></div><div id="enquiryList" class="muted">Loading enquiries…</div></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin.js"></script>
+</body></html>
