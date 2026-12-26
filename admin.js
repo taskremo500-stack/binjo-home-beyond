@@ -2,9 +2,10 @@ const db = window.supabase.createClient(window.BINJO_SUPABASE_URL, window.BINJO_
 const $ = id => document.getElementById(id);
 let editingId = null;
 let currentImageUrl = "";
+let currentPrintDesigns = [];
 const say = (id,msg) => { $(id).textContent = msg || ""; };
 function escapeHtml(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function resetForm(){editingId=null;currentImageUrl="";$("productForm").reset();$("pActive").checked=true;$("pStock").value="in_stock";$("pColours").value="";$("formTitle").textContent="Add a product";$("saveProductBtn").textContent="Save product";$("cancelEditBtn").classList.add("hidden");}
+function resetForm(){editingId=null;currentImageUrl="";currentPrintDesigns=[];$("productForm").reset();$("existingPrintDesigns").innerHTML="";$("printDesignPreview").innerHTML="";$("pActive").checked=true;$("pStock").value="in_stock";$("pColours").value="";$("formTitle").textContent="Add a product";$("saveProductBtn").textContent="Save product";$("cancelEditBtn").classList.add("hidden");}
 async function uploadPhoto(file){
  if(!file) return currentImageUrl;
  if(!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
@@ -15,6 +16,21 @@ async function uploadPhoto(file){
  if(error) throw error;
  const {data}=db.storage.from("binjo-products").getPublicUrl(path);
  return data.publicUrl;
+}
+function renderPrintDesigns(){
+ const existing=$("existingPrintDesigns");
+ existing.innerHTML=currentPrintDesigns.length?'<p class="muted">Saved print designs (kept when you update this product):</p>'+currentPrintDesigns.map(d=>'<span class="print-design-thumb"><img src="'+escapeHtml(d.image_url)+'" alt="'+escapeHtml(d.name)+'"><small>'+escapeHtml(d.name)+'</small></span>').join(""):"";
+ const files=Array.from($("pPrintDesigns").files||[]);
+ $("printDesignPreview").innerHTML=files.map(file=>'<span class="print-design-thumb"><img src="'+URL.createObjectURL(file)+'" alt=""><small>'+escapeHtml(file.name.replace(/\\.[^.]+$/,""))+'</small></span>').join("");
+}
+$("pPrintDesigns").addEventListener("change",renderPrintDesigns);
+async function uploadPrintDesigns(files){
+ const uploaded=[];
+ for(const file of Array.from(files||[])){
+  const url=await uploadPhoto(file);
+  uploaded.push({name:file.name.replace(/\\.[^.]+$/,"").replace(/[-_]+/g," ").trim()||"Print design",image_url:url});
+ }
+ return uploaded;
 }
 async function loadProducts(){
  const target=$("productList");target.textContent="Loading products…";
@@ -39,7 +55,7 @@ async function loadOrders(){
  const statusLabels={new:"Received",confirmed:"Confirmed",preparing:"Preparing",dispatched:"Dispatched",completed:"Completed",cancelled:"Cancelled"};
  target.innerHTML=data.map(o=>{
   const items=Array.isArray(o.items)?o.items:[];
-  const lines=items.map(item=>escapeHtml(item.name)+(item.colour?" — Colour: "+escapeHtml(item.colour):"")+" × "+Number(item.quantity||0)).join("<br>");
+  const lines=items.map(item=>escapeHtml(item.name)+(item.colour?" — Colour: "+escapeHtml(item.colour):"")+(item.print_design?" — Print: "+escapeHtml(item.print_design):"")+" × "+Number(item.quantity||0)).join("<br>");
   return '<article class="enquiry order-card"><div class="section-head"><div><strong>'+escapeHtml(o.customer_name)+'</strong> <span class="tag">'+escapeHtml(o.tracking_code || o.id.slice(0,13).toUpperCase())+'</span></div><strong>'+escapeHtml(statusLabels[o.status]||o.status)+'</strong></div><p><b>Phone:</b> '+escapeHtml(o.customer_phone)+' · <b>Delivery:</b> '+escapeHtml(o.delivery_location)+'</p><p><b>Items:</b><br>'+lines+'</p>'+(o.notes?'<p><b>Notes:</b> '+escapeHtml(o.notes)+'</p>':'')+'<small>'+escapeHtml(new Date(o.created_at).toLocaleString())+'</small><div class="order-status-control"><label for="status-'+o.id+'">Update status</label><select id="status-'+o.id+'" data-order-status="'+o.id+'">'+statuses.map(s=>'<option value="'+s+'" '+(s===o.status?'selected':'')+'>'+(statusLabels[s]||s)+'</option>').join("")+'</select></div></article>';
  }).join("");
 }
@@ -68,7 +84,8 @@ $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();$("saveProductBtn").disabled=true;say("productStatus","Saving product…");
  try{
   const imageUrl=await uploadPhoto($("pImage").files[0]);
-  const payload={name:$("pName").value.trim(),category:$("pCategory").value,description:$("pDescription").value.trim(),price:$("pPrice").value===""?null:Number($("pPrice").value),image_url:imageUrl||null,is_active:$("pActive").checked,stock_status:$("pStock").value,available_colours:$("pColours").value.trim()};
+  const newPrintDesigns=await uploadPrintDesigns($("pPrintDesigns").files);
+  const payload={name:$("pName").value.trim(),category:$("pCategory").value,description:$("pDescription").value.trim(),price:$("pPrice").value===""?null:Number($("pPrice").value),image_url:imageUrl||null,is_active:$("pActive").checked,stock_status:$("pStock").value,available_colours:$("pColours").value.trim(),print_designs:currentPrintDesigns.concat(newPrintDesigns)};
   const result=editingId?await db.from("products").update(payload).eq("id",editingId):await db.from("products").insert(payload);
   if(result.error) throw result.error;
   say("productStatus",editingId?"Product updated successfully.":"Product added successfully.");resetForm();await loadProducts();
@@ -78,7 +95,7 @@ $("productForm").addEventListener("submit",async e=>{
 $("cancelEditBtn").addEventListener("click",resetForm);
 $("productList").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
- if(edit){const {data,error}=await db.from("products").select("*").eq("id",edit.dataset.edit).single();if(error){say("productStatus",error.message);return;}editingId=data.id;currentImageUrl=data.image_url||"";$("pName").value=data.name;$("pCategory").value=data.category;$("pDescription").value=data.description||"";$("pPrice").value=data.price??"";$("pActive").checked=!!data.is_active;$("pStock").value=data.stock_status||"in_stock";$("pColours").value=data.available_colours||"";$("pImage").value="";$("formTitle").textContent="Edit product";$("saveProductBtn").textContent="Update product";$("cancelEditBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+ if(edit){const {data,error}=await db.from("products").select("*").eq("id",edit.dataset.edit).single();if(error){say("productStatus",error.message);return;}editingId=data.id;currentImageUrl=data.image_url||"";$("pName").value=data.name;$("pCategory").value=data.category;$("pDescription").value=data.description||"";$("pPrice").value=data.price??"";$("pActive").checked=!!data.is_active;$("pStock").value=data.stock_status||"in_stock";$("pColours").value=data.available_colours||"";currentPrintDesigns=Array.isArray(data.print_designs)?data.print_designs:[];$("pImage").value="";$("pPrintDesigns").value="";renderPrintDesigns();$("formTitle").textContent="Edit product";$("saveProductBtn").textContent="Update product";$("cancelEditBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
  if(del&&confirm("Delete this product?")){const {error}=await db.from("products").delete().eq("id",del.dataset.delete);if(error)say("productStatus",error.message);else{say("productStatus","Product deleted.");await loadProducts();}}
 });
 $("refreshProducts").addEventListener("click",loadProducts);$("refreshEnquiries").addEventListener("click",loadEnquiries);$("refreshOrders").addEventListener("click",loadOrders);
