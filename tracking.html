@@ -13,11 +13,10 @@
 <body>
 <header class="top"><a class="brand" href="index.html">BINJO · HOME & BEYOND</a><a href="index.html">Back to shop ↗</a></header>
 <main class="wrap">
-<div class="intro"><p class="eyebrow">YOUR ORDER, YOUR PEACE OF MIND</p><h1>Track your order</h1><p>Enter the tracking code sent to your WhatsApp and the phone number you used at checkout to see the latest order progress.</p></div>
+<div class="intro"><p class="eyebrow">YOUR ORDER, YOUR PEACE OF MIND</p><h1>Track your order</h1><p>Enter the unique tracking code sent to your WhatsApp to see the latest order progress.</p></div>
 <section class="panel">
 <form id="trackingForm">
-<div class="field"><label for="trackingCode">Order tracking code</label><input id="trackingCode" required autocomplete="off" placeholder="e.g. BINJO-ABC123-DEF456"></div>
-<div class="field"><label for="customerPhone">Phone number used at checkout</label><input id="customerPhone" type="tel" required autocomplete="tel" placeholder="e.g. 0712 345 678"></div>
+<div class="field"><label for="trackingCode">Your unique tracking code</label><input id="trackingCode" required autocomplete="off" maxlength="6" placeholder="e.g. QEF7K2"></div>
 <button class="btn" id="trackButton" type="submit">Track my order</button>
 </form>
 <p class="message" id="trackingMessage" role="status" aria-live="polite"></p>
@@ -35,16 +34,16 @@
 const db=window.supabase.createClient(window.BINJO_SUPABASE_URL,window.BINJO_SUPABASE_KEY);
 const form=document.getElementById("trackingForm"),button=document.getElementById("trackButton"),message=document.getElementById("trackingMessage"),result=document.getElementById("trackingResult");
 const stages=["new","confirmed","preparing","dispatched","completed"];
-const labels={new:"Order received",confirmed:"Confirmed",preparing:"Preparing",dispatched:"Dispatched",completed:"Completed"};
+const labels={new:"Received",confirmed:"Confirmed",preparing:"Preparing",dispatched:"Dispatched",completed:"Completed"};
 function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 form.addEventListener("submit",async e=>{
  e.preventDefault();result.classList.remove("show");message.textContent="Checking your order…";button.disabled=true;
  try{
-  const code=document.getElementById("trackingCode").value.trim().toUpperCase(),phone=document.getElementById("customerPhone").value.trim();
-  const {data,error}=await db.rpc("track_binjo_order",{p_tracking_code:code,p_customer_phone:phone});
+  const code=document.getElementById("trackingCode").value.trim().toUpperCase();
+  const {data,error}=await db.rpc("track_binjo_order",{p_tracking_code:code});
   if(error)throw error;
   const order=Array.isArray(data)?data[0]:data;
-  if(!order){message.textContent="We couldn't find an order with those details. Check your tracking code and phone number, then try again.";return;}
+  if(!order){message.textContent="We couldn't find an order with that tracking code. Check the code and try again.";return;}
   document.getElementById("resultCode").textContent=order.tracking_code;
   document.getElementById("resultStatus").textContent=labels[order.status]||order.status;
   document.getElementById("resultDate").textContent="Placed "+new Date(order.created_at).toLocaleString();
