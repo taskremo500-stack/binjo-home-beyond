@@ -24,15 +24,36 @@
     <a class="cart-link" href="#shop">Bag <span id="cartCount">0</span></a>
   </header>
   <main>
-    <section class="hero">
+    <section class="hero" aria-label="BINJO featured collections">
+      <div class="hero-carousel" id="heroCarousel">
+        <div class="hero-slide slide-suitcases is-active" data-title="Travel beautifully" data-copy="Suitcases and travel essentials for every journey."></div>
+        <div class="hero-slide slide-bedroom" data-title="A softer place to land" data-copy="Beautiful bedcovers and bedroom comforts for everyday living."></div>
+        <div class="hero-slide slide-living" data-title="Make yourself at home" data-copy="Thoughtful touches for warm, welcoming living spaces."></div>
+        <div class="hero-slide slide-bathroom" data-title="Everyday little luxuries" data-copy="Bathroom essentials that make daily routines feel special."></div>
+        <div class="hero-slide slide-kitchen" data-title="Made for gathering" data-copy="Kitchen and dining pieces for the moments that matter."></div>
+        <div class="hero-slide slide-organisation" data-title="A place for everything" data-copy="Clever home organisation to make room for what matters."></div>
+      </div>
+      <div class="hero-shade"></div>
+      <img class="hero-floating-logo" src="https://i.postimg.cc/26r95hCX/Binjo-Crowned-Crane-Home-Beyond.png" alt="BINJO crowned crane logo">
       <div class="hero-copy">
         <p class="eyebrow">THE EVERYDAY, ELEVATED</p>
-        <h1>Make room for<br><em>the good things.</em></h1>
-        <p class="hero-text">Considered essentials for softer bedrooms, welcoming living spaces and journeys worth taking.</p>
+        <h1 id="heroTitle">Travel <em>beautifully.</em></h1>
+        <p class="hero-text" id="heroDescription">Suitcases and travel essentials for every journey.</p>
         <a class="button button-dark" href="#shop">Explore the collection <span>↗</span></a>
         <p class="hero-note">A curated shopping experience · Proudly serving Kenya</p>
       </div>
-      
+      <div class="hero-controls">
+        <button class="hero-arrow" id="heroPrev" aria-label="Previous collection">‹</button>
+        <div class="hero-dots" id="heroDots" aria-label="Choose featured collection">
+          <button class="hero-dot is-active" data-slide="0" aria-label="Suitcases"></button>
+          <button class="hero-dot" data-slide="1" aria-label="Bedroom"></button>
+          <button class="hero-dot" data-slide="2" aria-label="Living room"></button>
+          <button class="hero-dot" data-slide="3" aria-label="Bathroom"></button>
+          <button class="hero-dot" data-slide="4" aria-label="Kitchen and dining"></button>
+          <button class="hero-dot" data-slide="5" aria-label="Home organisation"></button>
+        </div>
+        <button class="hero-arrow" id="heroNext" aria-label="Next collection">›</button>
+      </div>
     </section>
     <section class="intro" id="story">
       <p class="eyebrow">WELCOME TO BINJO</p>
