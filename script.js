@@ -79,10 +79,17 @@ document.getElementById("cartItems").addEventListener("click",function(e) {
   if (btn.dataset.cartAction === "remove" || cart[i].quantity <= 0) cart.splice(i,1);
   saveCart();
 });
-document.getElementById("cartCheckout").addEventListener("click",function() {
+document.getElementById("checkoutForm").addEventListener("submit",function(e) {
+  e.preventDefault();
   if (!cart.length) return;
+  const name = document.getElementById("checkoutName").value.trim();
+  const phone = document.getElementById("checkoutPhone").value.trim();
+  const location = document.getElementById("checkoutLocation").value.trim();
+  const notes = document.getElementById("checkoutNotes").value.trim();
+  if (!name || !phone || !location) { showToast("Please complete your name, phone and delivery location."); return; }
   const lines = cart.map(function(item){ return "- " + item.name + " x " + item.quantity + " (" + (item.price ? "KSh " + item.price : "price on enquiry") + ")"; });
-  openWhatsApp("Hello BINJO Home & Beyond, I would like to enquire about these items in my cart:\n" + lines.join("\n") + "\nPlease confirm current prices, availability and delivery options.");
+  const message = "Hello BINJO Home & Beyond, I would like to place an order enquiry.\n\nCustomer: " + name + "\nPhone: " + phone + "\nDelivery location: " + location + "\n\nItems:\n" + lines.join("\n") + "\n\nOrder notes: " + (notes || "None") + "\n\nPlease confirm the total price, availability, delivery fee and payment instructions.";
+  openWhatsApp(message);
 });
 function escapeProductText(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch) {
