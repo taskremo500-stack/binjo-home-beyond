@@ -39,3 +39,34 @@
 .product-modal-actions button{padding:12px 14px;cursor:pointer}
 .product-modal-details small{font-size:10px;line-height:1.6;color:#858378}
 @media(max-width:620px){.product-modal-backdrop{padding:12px}.product-modal{padding:18px}.product-modal-layout{grid-template-columns:1fr;gap:10px}.product-modal-visual{min-height:210px}.product-modal-image{height:250px}.product-modal-details{padding:12px 3px}.product-modal-details h2{font-size:27px}.product-modal-actions{flex-direction:column}.product-modal-actions button{width:100%}}
+
+/* Checkout details */
+.checkout-form{display:grid;gap:10px;margin-top:14px}
+.checkout-form label{display:grid;gap:5px;font-size:11px;font-weight:600;color:#4d554e}
+.checkout-form label span{display:inline;font-weight:400;color:#8a887f}
+.checkout-form input,.checkout-form textarea{width:100%;border:1px solid #d8d1c5;background:#fffdf9;padding:10px 11px;font:12px "DM Sans",sans-serif;color:#202b29;border-radius:2px}
+.checkout-form input:focus,.checkout-form textarea:focus{outline:2px solid #b49a78;outline-offset:1px}
+.checkout-form textarea{resize:vertical}
+.checkout-form small{font-size:10px;line-height:1.5;color:#858378}
+.footer-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px;font-size:11px;color:#666b63}
+.footer-links a:hover{color:#9a805e;text-decoration:underline}
+@media(max-width:620px){.checkout-form{gap:8px}}
+/* Standalone BINJO information pages */
+.info-page{background:#faf8f3;min-height:65vh}
+.info-hero{background:#202b29;color:#f6f0e7;padding:70px 8%;text-align:center}
+.info-hero .eyebrow{color:#c7ac88}
+.info-hero h1{font:600 clamp(38px,5vw,58px)/1.1 "Playfair Display",serif;margin:12px 0}
+.info-hero p{max-width:650px;margin:12px auto 0;color:#d4d5ce;font-size:14px;line-height:1.8}
+.info-content{max-width:900px;margin:auto;padding:55px 7% 80px}
+.info-content h2{font:600 25px "Playfair Display",serif;margin:28px 0 10px}
+.info-content h2:first-child{margin-top:0}
+.info-content p,.info-content li{font-size:13px;line-height:1.9;color:#686d65}
+.info-content ul{padding-left:22px}
+.info-callout{background:#f0ebe2;padding:20px 22px;margin:24px 0}
+.info-callout p{margin:0}
+.info-content a{color:#816b4d;text-decoration:underline}
+.info-topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 7%;background:#faf8f3;border-bottom:1px solid #e8e2d8}
+.info-topbar .brand-logo{width:56px;height:50px}
+.info-topbar nav{display:flex;flex-wrap:wrap;gap:16px;font-size:11px}
+.info-topbar nav a:hover{color:#9a805e}
+@media(max-width:620px){.info-hero{padding:52px 7%}.info-content{padding:38px 7% 60px}.info-topbar{align-items:flex-start;flex-direction:column}.info-topbar nav{gap:12px}}
