@@ -270,7 +270,7 @@ document.querySelectorAll("#mainNav a").forEach(function(a) {
 renderProducts();
 renderCart();
 (async function loadLiveCatalogue(){
-  const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active,stock_status").eq("is_active",true).order("created_at",{ascending:false});
+  const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active,stock_status,available_colours").eq("is_active",true).order("created_at",{ascending:false});
   if(error){console.warn("BINJO catalogue could not be refreshed from Supabase:",error.message);return;}
   if(data && data.length){
     products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price,stock_status:p.stock_status||"in_stock",available_colours:p.available_colours||""};});
