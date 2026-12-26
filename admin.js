@@ -36,10 +36,11 @@ async function loadOrders(){
  if(error){target.textContent=error.message+" — Run the BINJO orders SQL setup in Supabase first.";return;}
  if(!data.length){target.textContent="No website orders yet.";return;}
  const statuses=["new","confirmed","preparing","dispatched","completed","cancelled"];
+ const statusLabels={new:"Received",confirmed:"Confirmed",preparing:"Preparing",dispatched:"Dispatched",completed:"Completed",cancelled:"Cancelled"};
  target.innerHTML=data.map(o=>{
   const items=Array.isArray(o.items)?o.items:[];
   const lines=items.map(item=>escapeHtml(item.name)+" × "+Number(item.quantity||0)).join("<br>");
-  return '<article class="enquiry order-card"><div class="section-head"><div><strong>'+escapeHtml(o.customer_name)+'</strong> <span class="tag">'+escapeHtml(o.tracking_code || o.id.slice(0,13).toUpperCase())+'</span></div><strong>'+escapeHtml(o.status)+'</strong></div><p><b>Phone:</b> '+escapeHtml(o.customer_phone)+' · <b>Delivery:</b> '+escapeHtml(o.delivery_location)+'</p><p><b>Items:</b><br>'+lines+'</p>'+(o.notes?'<p><b>Notes:</b> '+escapeHtml(o.notes)+'</p>':'')+'<small>'+escapeHtml(new Date(o.created_at).toLocaleString())+'</small><div class="order-status-control"><label for="status-'+o.id+'">Update status</label><select id="status-'+o.id+'" data-order-status="'+o.id+'">'+statuses.map(s=>'<option value="'+s+'" '+(s===o.status?'selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join("")+'</select></div></article>';
+  return '<article class="enquiry order-card"><div class="section-head"><div><strong>'+escapeHtml(o.customer_name)+'</strong> <span class="tag">'+escapeHtml(o.tracking_code || o.id.slice(0,13).toUpperCase())+'</span></div><strong>'+escapeHtml(statusLabels[o.status]||o.status)+'</strong></div><p><b>Phone:</b> '+escapeHtml(o.customer_phone)+' · <b>Delivery:</b> '+escapeHtml(o.delivery_location)+'</p><p><b>Items:</b><br>'+lines+'</p>'+(o.notes?'<p><b>Notes:</b> '+escapeHtml(o.notes)+'</p>':'')+'<small>'+escapeHtml(new Date(o.created_at).toLocaleString())+'</small><div class="order-status-control"><label for="status-'+o.id+'">Update status</label><select id="status-'+o.id+'" data-order-status="'+o.id+'">'+statuses.map(s=>'<option value="'+s+'" '+(s===o.status?'selected':'')+''+(statusLabels[s]||s)+'</option>').join("")+'</select></div></article>';
  }).join("");
 }
 $("orderList").addEventListener("change",async e=>{
