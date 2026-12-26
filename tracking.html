@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202b29"><meta name="description" content="Track your BINJO Home & Beyond order.">
+<title>Track Your Order | BINJO Home & Beyond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f1e9;color:#202b29;font-family:"DM Sans",sans-serif}.top{background:#202b29;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;color:#f5f1e9}.brand{color:inherit;text-decoration:none;font:700 21px "Playfair Display",serif;letter-spacing:.12em}.top a:last-child{color:#e7d3b5;font-size:13px}.wrap{max-width:760px;margin:55px auto;padding:0 20px}.intro{text-align:center;margin-bottom:28px}.eyebrow{font-size:11px;letter-spacing:.2em;color:#9a805d;font-weight:700}.intro h1{font:600 clamp(32px,6vw,48px) "Playfair Display",serif;margin:10px 0}.intro p{color:#777;line-height:1.7}.panel{background:#fff;border:1px solid #e5ddcf;border-radius:10px;padding:26px;box-shadow:0 14px 38px #202b2910}.field{margin-bottom:16px}label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}input{width:100%;padding:14px;border:1px solid #d9d2c6;border-radius:5px;font:15px "DM Sans",sans-serif;color:#202b29}.btn{width:100%;padding:14px;border:0;border-radius:4px;background:#202b29;color:white;font-weight:700;font-size:14px;cursor:pointer}.btn:disabled{opacity:.6}.hint,.message{font-size:13px;color:#777;line-height:1.6}.message{margin-top:14px}.result{display:none;margin-top:22px}.result.show{display:block}.result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #eee7dc;padding-bottom:16px}.result-head h2{font:600 24px "Playfair Display",serif;margin:0}.pill{background:#eee7dc;color:#6f5737;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:700;text-transform:capitalize}.timeline{list-style:none;padding:20px 0 0;margin:0}.step{position:relative;padding:0 0 23px 36px;color:#999;font-size:14px}.step:before{content:"";position:absolute;left:5px;top:2px;width:13px;height:13px;border:2px solid #c9c1b5;border-radius:50%;background:#fff;z-index:1}.step:after{content:"";position:absolute;left:12px;top:18px;bottom:0;width:2px;background:#e4ded4}.step:last-child:after{display:none}.step.done{color:#202b29;font-weight:700}.step.done:before{background:#b49a78;border-color:#b49a78}.step.done:after{background:#b49a78}.step.current:before{box-shadow:0 0 0 4px #b49a7830}.order-items{border-top:1px solid #eee7dc;margin-top:8px;padding-top:14px;font-size:13px;line-height:1.8}.order-items h3{font-size:12px;letter-spacing:.12em}.cancelled{margin-top:16px;padding:12px;background:#f8e9e6;color:#8b382f;font-size:13px;border-radius:5px}.foot{text-align:center;color:#8b887f;font-size:12px;padding:30px 15px}@media(max-width:560px){.panel{padding:19px}.result-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">BINJO · HOME & BEYOND</a><a href="index.html">Back to shop ↗</a></header>
+<main class="wrap">
+<div class="intro"><p class="eyebrow">YOUR ORDER, YOUR PEACE OF MIND</p><h1>Track your order</h1><p>Enter the tracking code sent to your WhatsApp and the phone number you used at checkout to see the latest order progress.</p></div>
+<section class="panel">
+<form id="trackingForm">
+<div class="field"><label for="trackingCode">Order tracking code</label><input id="trackingCode" required autocomplete="off" placeholder="e.g. BINJO-ABC123-DEF456"></div>
+<div class="field"><label for="customerPhone">Phone number used at checkout</label><input id="customerPhone" type="tel" required autocomplete="tel" placeholder="e.g. 0712 345 678"></div>
+<button class="btn" id="trackButton" type="submit">Track my order</button>
+</form>
+<p class="message" id="trackingMessage" role="status" aria-live="polite"></p>
+<div class="result" id="trackingResult" aria-live="polite">
+<div class="result-head"><div><p class="eyebrow">ORDER PROGRESS</p><h2 id="resultCode"></h2><p class="hint" id="resultDate"></p></div><span class="pill" id="resultStatus"></span></div>
+<ol class="timeline" id="trackingTimeline"></ol>
+<div class="order-items"><h3>ITEMS IN THIS ORDER</h3><div id="resultItems"></div></div>
+<p class="hint" id="updatedAt"></p><div class="cancelled" id="cancelledNotice" style="display:none">This order has been cancelled. Please contact BINJO if you need assistance.</div>
+</div>
+</section>
+</main>
+<footer class="foot">© <span id="year"></span> BINJO Home & Beyond · Elevate Your Everyday.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+const db=window.supabase.createClient(window.BINJO_SUPABASE_URL,window.BINJO_SUPABASE_KEY);
+const form=document.getElementById("trackingForm"),button=document.getElementById("trackButton"),message=document.getElementById("trackingMessage"),result=document.getElementById("trackingResult");
+const stages=["new","confirmed","preparing","dispatched","completed"];
+const labels={new:"Order received",confirmed:"Confirmed",preparing:"Preparing",dispatched:"Dispatched",completed:"Completed"};
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();result.classList.remove("show");message.textContent="Checking your order…";button.disabled=true;
+ try{
+  const code=document.getElementById("trackingCode").value.trim().toUpperCase(),phone=document.getElementById("customerPhone").value.trim();
+  const {data,error}=await db.rpc("track_binjo_order",{p_tracking_code:code,p_customer_phone:phone});
+  if(error)throw error;
+  const order=Array.isArray(data)?data[0]:data;
+  if(!order){message.textContent="We couldn't find an order with those details. Check your tracking code and phone number, then try again.";return;}
+  document.getElementById("resultCode").textContent=order.tracking_code;
+  document.getElementById("resultStatus").textContent=labels[order.status]||order.status;
+  document.getElementById("resultDate").textContent="Placed "+new Date(order.created_at).toLocaleString();
+  const cancelled=order.status==="cancelled",activeIndex=stages.indexOf(order.status);
+  document.getElementById("trackingTimeline").innerHTML=stages.map((stage,index)=>{
+   const done=!cancelled&&activeIndex>=index, current=!cancelled&&activeIndex===index;
+   return '<li class="step '+(done?'done ':'')+(current?'current':'')+'">'+labels[stage]+'</li>';
+  }).join("");
+  document.getElementById("resultItems").innerHTML=(Array.isArray(order.items)?order.items:[]).map(item=>'<div>'+safe(item.name)+' × '+Number(item.quantity||0)+'</div>').join("");
+  document.getElementById("updatedAt").textContent="Last updated: "+new Date(order.updated_at||order.created_at).toLocaleString();
+  document.getElementById("cancelledNotice").style.display=cancelled?"block":"none";
+  result.classList.add("show");message.textContent="";
+ }catch(err){console.error(err);message.textContent="Order tracking is temporarily unavailable. Please try again later or contact BINJO on WhatsApp.";}
+ finally{button.disabled=false;}
+});
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+</body></html>
