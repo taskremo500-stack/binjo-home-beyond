@@ -2,7 +2,8 @@
 // Replace sample products with verified supplier products and photos.
 // Set the WhatsApp number in international format, without + or spaces (Kenya: 2547XXXXXXXX).
 const WHATSAPP_NUMBER = "254715388640";
-const products = [
+const db = window.supabase.createClient(window.BINJO_SUPABASE_URL, window.BINJO_SUPABASE_KEY);
+let products = [
   {name:"Everyday Duvet Set",category:"Bedroom",description:"A cosy bedroom refresh. Ask about available sizes and colours.",label:"Bedroom edit",image:""},
   {name:"Soft Touch Bedsheet Set",category:"Bedroom",description:"A practical staple for a fresh, comfortable bed.",label:"Bedroom edit",image:""},
   {name:"Quilted Bed Cover",category:"Bedroom",description:"An easy finishing layer for your bedroom.",label:"Bedroom edit",image:""},
@@ -44,7 +45,7 @@ function renderProducts() {
   grid.innerHTML = shown.map(function(p) {
     const index = products.indexOf(p);
     const art = p.image ? '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
-    return '<article class="product-card"><div class="product-art">' + art + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">Price on enquiry</span><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
+    return '<article class="product-card"><div class="product-art">' + art + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
   }).join("");
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
 }
@@ -85,6 +86,14 @@ document.querySelectorAll("#mainNav a").forEach(function(a) {
   a.addEventListener("click", function(){ document.getElementById("mainNav").classList.remove("open"); });
 });
 renderProducts();
+(async function loadLiveCatalogue(){
+  const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active").eq("is_active",true).order("created_at",{ascending:false});
+  if(error){console.warn("BINJO catalogue could not be refreshed from Supabase:",error.message);return;}
+  if(data && data.length){
+    products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price};});
+    renderProducts();
+  }
+})();
 
 const heroSlides = Array.from(document.querySelectorAll(".hero-slide"));
 const heroDots = Array.from(document.querySelectorAll(".hero-dot"));
