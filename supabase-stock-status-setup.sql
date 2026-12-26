@@ -11,3 +11,11 @@ ALTER TABLE public.products
   CHECK (stock_status IN ('in_stock', 'sold_out'));
 
 COMMENT ON COLUMN public.products.stock_status IS 'Public availability label managed by the BINJO administrator.';
+
+
+-- BINJO product colour options
+-- Run once in the BINJO Supabase SQL Editor.
+ALTER TABLE public.products
+  ADD COLUMN IF NOT EXISTS available_colours text NOT NULL DEFAULT '';
+
+COMMENT ON COLUMN public.products.available_colours IS 'Comma-separated available product colours managed by the BINJO administrator.';
