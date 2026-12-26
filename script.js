@@ -20,6 +20,8 @@ let products = [
   {name:"Wardrobe Organiser",category:"Home Organisation",description:"Make better use of your storage space.",label:"Organisation edit",image:""}
 ];
 let activeCategory = "All";
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("binjoCart") || "[]"); } catch (_) { cart = []; }
 const grid = document.getElementById("productGrid");
 const search = document.getElementById("searchInput");
 const toast = document.getElementById("toast");
@@ -36,6 +38,52 @@ function openWhatsApp(message) {
   }
   window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message), "_blank", "noopener");
 }
+function renderCart() {
+  const count = cart.reduce(function(total,item){ return total + item.quantity; },0);
+  document.getElementById("cartCount").textContent = count;
+  document.getElementById("cartCheckout").disabled = cart.length === 0;
+  const items = document.getElementById("cartItems");
+  if (!cart.length) {
+    items.innerHTML = '<p class="muted">Your cart is empty. Browse the collection to add something you love.</p>';
+    document.getElementById("cartSummary").textContent = "No products selected yet.";
+    return;
+  }
+  items.innerHTML = cart.map(function(item,index) {
+    return '<article class="cart-item"><strong>' + item.name + '</strong><span>' + item.category + ' · ' + (item.price ? "KSh " + item.price : "Price on enquiry") + '</span><div class="cart-quantity"><button data-cart-action="minus" data-cart-index="' + index + '">−</button><b>' + item.quantity + '</b><button data-cart-action="plus" data-cart-index="' + index + '">+</button><button class="cart-remove" data-cart-action="remove" data-cart-index="' + index + '">Remove</button></div></article>';
+  }).join("");
+  document.getElementById("cartSummary").textContent = count + " item(s) · Final price and availability will be confirmed by BINJO.";
+}
+function saveCart() {
+  localStorage.setItem("binjoCart", JSON.stringify(cart));
+  renderCart();
+}
+function openCart() {
+  document.getElementById("cartDrawer").classList.add("open");
+  document.getElementById("cartBackdrop").classList.add("open");
+  document.getElementById("cartDrawer").setAttribute("aria-hidden","false");
+}
+function closeCart() {
+  document.getElementById("cartDrawer").classList.remove("open");
+  document.getElementById("cartBackdrop").classList.remove("open");
+  document.getElementById("cartDrawer").setAttribute("aria-hidden","true");
+}
+document.getElementById("cartToggle").addEventListener("click",openCart);
+document.getElementById("cartClose").addEventListener("click",closeCart);
+document.getElementById("cartBackdrop").addEventListener("click",closeCart);
+document.getElementById("cartItems").addEventListener("click",function(e) {
+  const btn = e.target.closest("[data-cart-action]");
+  if (!btn) return;
+  const i = Number(btn.dataset.cartIndex);
+  if (btn.dataset.cartAction === "plus") cart[i].quantity++;
+  if (btn.dataset.cartAction === "minus") cart[i].quantity--;
+  if (btn.dataset.cartAction === "remove" || cart[i].quantity <= 0) cart.splice(i,1);
+  saveCart();
+});
+document.getElementById("cartCheckout").addEventListener("click",function() {
+  if (!cart.length) return;
+  const lines = cart.map(function(item){ return "- " + item.name + " x " + item.quantity + " (" + (item.price ? "KSh " + item.price : "price on enquiry") + ")"; });
+  openWhatsApp("Hello BINJO Home & Beyond, I would like to enquire about these items in my cart:\n" + lines.join("\n") + "\nPlease confirm current prices, availability and delivery options.");
+});
 function renderProducts() {
   const term = search.value.trim().toLowerCase();
   const shown = products.filter(function(p) {
@@ -50,6 +98,18 @@ function renderProducts() {
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
 }
 grid.addEventListener("click", function(e) {
+  const addBtn = e.target.closest("[data-add-cart]");
+  if (addBtn) {
+    const p = products[Number(addBtn.dataset.addCart)];
+    const key = p.id || p.name;
+    const found = cart.find(function(item){ return item.key === key; });
+    if (found) found.quantity++;
+    else cart.push({key:key,name:p.name,category:p.category,price:p.price || "",quantity:1});
+    saveCart();
+    openCart();
+    showToast(p.name + " added to your cart.");
+    return;
+  }
   const btn = e.target.closest("[data-product]");
   if (!btn) return;
   const p = products[Number(btn.dataset.product)];
@@ -86,6 +146,7 @@ document.querySelectorAll("#mainNav a").forEach(function(a) {
   a.addEventListener("click", function(){ document.getElementById("mainNav").classList.remove("open"); });
 });
 renderProducts();
+renderCart();
 (async function loadLiveCatalogue(){
   const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active").eq("is_active",true).order("created_at",{ascending:false});
   if(error){console.warn("BINJO catalogue could not be refreshed from Supabase:",error.message);return;}
