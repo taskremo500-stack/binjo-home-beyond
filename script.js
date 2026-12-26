@@ -93,9 +93,9 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
   });
   const orderId = crypto.randomUUID();
   const trackingAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const trackingRandom = new Uint8Array(12);
+  const trackingRandom = new Uint8Array(6);
   crypto.getRandomValues(trackingRandom);
-  const trackingCode = "BINJO-" + Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("").slice(0,6) + "-" + Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("").slice(6,12);
+  const trackingCode = Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("");
   const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,unit_price:item.price || null,quantity:item.quantity}; });
   const orderPayload = {id:orderId,tracking_code:trackingCode,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:cart.reduce(function(total,item){return total+item.quantity;},0),status:"new"};
   const message = [
@@ -134,7 +134,7 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
     if (error) throw error;
     if (whatsappWindow) whatsappWindow.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
     else openWhatsApp(message);
-    showToast("Order enquiry saved. Your tracking code is: " + trackingCode);
+    showToast("Order enquiry saved. Tracking code: " + trackingCode);
   } catch (error) {
     console.error("Could not save order in BINJO:", error);
     const fallbackMessage = message + "\\n\\nPlease note: the website could not save this order automatically. Please confirm receipt with BINJO.";
