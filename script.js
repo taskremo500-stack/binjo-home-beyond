@@ -84,6 +84,46 @@ document.getElementById("cartCheckout").addEventListener("click",function() {
   const lines = cart.map(function(item){ return "- " + item.name + " x " + item.quantity + " (" + (item.price ? "KSh " + item.price : "price on enquiry") + ")"; });
   openWhatsApp("Hello BINJO Home & Beyond, I would like to enquire about these items in my cart:\n" + lines.join("\n") + "\nPlease confirm current prices, availability and delivery options.");
 });
+function escapeProductText(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function closeProductModal() {
+  document.getElementById("productModalBackdrop").classList.remove("open");
+  document.getElementById("productModalBackdrop").setAttribute("aria-hidden","true");
+}
+function showProductDetails(productIndex) {
+  const p = products[productIndex];
+  if (!p) return;
+  const photo = p.image
+    ? '<img class="product-modal-image" src="' + escapeProductText(p.image) + '" alt="' + escapeProductText(p.name) + '">'
+    : '<div class="product-modal-placeholder">BINJO</div>';
+  document.getElementById("productModalContent").innerHTML =
+    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2><p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p><strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button">Add to cart +</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Final price, options and availability will be confirmed before your order.</small></div></div>';
+  document.getElementById("modalAddToCart").addEventListener("click",function() {
+    const key = p.id || p.name;
+    const found = cart.find(function(item){ return item.key === key; });
+    if (found) found.quantity++;
+    else cart.push({key:key,name:p.name,category:p.category,price:p.price || "",quantity:1});
+    saveCart();
+    closeProductModal();
+    openCart();
+    showToast(p.name + " added to your cart.");
+  });
+  document.getElementById("modalEnquire").addEventListener("click",function() {
+    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + ". Please confirm the current price, availability, photos and delivery options.");
+  });
+  document.getElementById("productModalBackdrop").classList.add("open");
+  document.getElementById("productModalBackdrop").setAttribute("aria-hidden","false");
+}
+document.getElementById("productModalClose").addEventListener("click",closeProductModal);
+document.getElementById("productModalBackdrop").addEventListener("click",function(e) {
+  if (e.target === this) closeProductModal();
+});
+document.addEventListener("keydown",function(e) {
+  if (e.key === "Escape") closeProductModal();
+});
 function renderProducts() {
   const term = search.value.trim().toLowerCase();
   const shown = products.filter(function(p) {
@@ -93,10 +133,14 @@ function renderProducts() {
   grid.innerHTML = shown.map(function(p) {
     const index = products.indexOf(p);
     const art = p.image ? '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
-    return '<article class="product-card"><div class="product-art">' + art + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '">Add to cart +</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
+    return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + p.name + '"><div class="product-art">' + art + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '">Add to cart +</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
   }).join("");
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
 }
+grid.addEventListener("keydown", function(e) {
+  const card = e.target.closest("[data-view-product]");
+  if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showProductDetails(Number(card.dataset.viewProduct)); }
+});
 grid.addEventListener("click", function(e) {
   const addBtn = e.target.closest("[data-add-cart]");
   if (addBtn) {
@@ -110,6 +154,8 @@ grid.addEventListener("click", function(e) {
     showToast(p.name + " added to your cart.");
     return;
   }
+  const viewCard = e.target.closest("[data-view-product]");
+  if (viewCard) { showProductDetails(Number(viewCard.dataset.viewProduct)); return; }
   const btn = e.target.closest("[data-product]");
   if (!btn) return;
   const p = products[Number(btn.dataset.product)];
