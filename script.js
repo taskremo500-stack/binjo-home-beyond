@@ -87,48 +87,46 @@ document.getElementById("checkoutForm").addEventListener("submit",async function
   const location = document.getElementById("checkoutLocation").value.trim();
   const notes = document.getElementById("checkoutNotes").value.trim();
   if (!name || !phone || !location) { showToast("Please complete your name, phone and delivery location."); return; }
-  const lines = cart.map(function(item,index){
-    const priceText = item.price ? "KSh " + item.price : "Price to be confirmed";
-    return (index + 1) + ". " + item.name + "\n   Category: " + item.category + "\n   Quantity: " + item.quantity + "\n   Unit price: " + priceText;
-  });
   const orderId = crypto.randomUUID();
   const trackingAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const trackingRandom = new Uint8Array(6);
   crypto.getRandomValues(trackingRandom);
   const trackingCode = Array.from(trackingRandom,function(value){return trackingAlphabet[value % trackingAlphabet.length];}).join("");
   const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,unit_price:item.price || null,quantity:item.quantity}; });
-  const orderPayload = {id:orderId,tracking_code:trackingCode,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:cart.reduce(function(total,item){return total+item.quantity;},0),status:"new"};
-  const orderDate = new Date().toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" });
   const totalQuantity = cart.reduce(function(total,item){ return total + item.quantity; },0);
+  const orderPayload = {id:orderId,tracking_code:trackingCode,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:totalQuantity,status:"new"};
+  const orderDate = new Date().toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" });
+  const itemRows = cart.map(function(item,index){
+    const priceText = item.price ? "KSh " + item.price : "Price to be confirmed";
+    return (index + 1) + ". " + item.name + " | Qty: " + item.quantity + " | " + priceText;
+  });
   const message = [
     "🏡 *BINJO HOME & BEYOND*",
     "_Elevate Your Everyday._",
     "",
-    "🛍️ *NEW WEBSITE ORDER*",
-    "━━━━━━━━━━━━━━━━━━",
-    "*ORDER REFERENCE*",
-    "Tracking code: *" + trackingCode + "*",
-    "Order date: " + orderDate,
-    "Total units: " + totalQuantity,
+    "*NEW WEBSITE ORDER*",
+    "────────────────────",
+    "*ORDER SUMMARY*",
+    "Order reference : *" + trackingCode + "*",
+    "Order date      : " + orderDate,
+    "Total units     : " + totalQuantity,
     "",
-    "👤 *CUSTOMER DETAILS*",
-    "Name: " + name,
-    "Phone: " + phone,
-    "Delivery location: " + location,
+    "*CUSTOMER DETAILS*",
+    "Customer name   : " + name,
+    "Phone number    : " + phone,
+    "Delivery area   : " + location,
     "",
-    "📦 *ITEMS ORDERED*",
-    lines.join("\\n\\n"),
+    "*ITEMS ORDERED*",
+    itemRows.join("\n"),
     "",
-    "📝 *CUSTOMER NOTES*",
-    notes || "No additional notes",
+    "*CUSTOMER NOTES*",
+    notes || "None",
     "",
-    "━━━━━━━━━━━━━━━━━━",
-    "⚠️ *BINJO ADMIN ACTION*",
-    "Please confirm product availability, final prices, delivery fee and estimated delivery date with the customer.",
-    "Then update the order status in the BINJO Admin Dashboard.",
-    "",
-    "Thank you."
-  ].join("\\n"); 
+    "────────────────────",
+    "*BINJO FOLLOW-UP*",
+    "Confirm availability, final prices, delivery fee and estimated delivery date.",
+    "Update the order status in the admin dashboard."
+  ].join("\n");
   const submitButton = document.querySelector("#checkoutForm button[type='submit']");
   if (submitButton) submitButton.disabled = true;
   const whatsappWindow = window.open("about:blank", "_blank");
