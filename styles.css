@@ -79,3 +79,7 @@
 .stock-badge.sold-out{background:#f3e3df;color:#873d32}
 .product-modal-details>.stock-badge{margin:8px 0 2px}
 .product-actions .add-to-cart:disabled,.product-modal-actions .add-to-cart:disabled{opacity:.55;cursor:not-allowed;background:#77776e}
+
+
+/* Customer product colour selection */
+.colour-picker-label{display:block;margin:16px 0 7px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#202b29}.colour-picker{display:block;width:100%;max-width:340px;padding:13px 14px;border:1px solid #cfc5b6;border-radius:3px;background:#fff;color:#202b29;font:14px "DM Sans",sans-serif;margin-bottom:16px}.product-modal-colours{font-size:13px;color:#625d54}.cart-item span{line-height:1.7}
