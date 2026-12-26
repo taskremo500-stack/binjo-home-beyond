@@ -1,7 +1,7 @@
 // BINJO Home & Beyond — catalogue starter.
 // Replace sample products with verified supplier products and photos.
 // Set the WhatsApp number in international format, without + or spaces (Kenya: 2547XXXXXXXX).
-const WHATSAPP_NUMBER = "2547XXXXXXXX";
+const WHATSAPP_NUMBER = "254715388640";
 const products = [
   {name:"Everyday Duvet Set",category:"Bedroom",description:"A cosy bedroom refresh. Ask about available sizes and colours.",label:"Bedroom edit",image:""},
   {name:"Soft Touch Bedsheet Set",category:"Bedroom",description:"A practical staple for a fresh, comfortable bed.",label:"Bedroom edit",image:""},
