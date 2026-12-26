@@ -70,3 +70,12 @@
 .info-topbar nav{display:flex;flex-wrap:wrap;gap:16px;font-size:11px}
 .info-topbar nav a:hover{color:#9a805e}
 @media(max-width:620px){.info-hero{padding:52px 7%}.info-content{padding:38px 7% 60px}.info-topbar{align-items:flex-start;flex-direction:column}.info-topbar nav{gap:12px}}
+
+/* Product availability labels */
+.product-art{position:relative}
+.stock-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;border-radius:2px;font:700 9px "DM Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.product-art>.stock-badge{position:absolute;top:12px;left:12px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.stock-badge.in-stock{background:#e5eee5;color:#315d3b}
+.stock-badge.sold-out{background:#f3e3df;color:#873d32}
+.product-modal-details>.stock-badge{margin:8px 0 2px}
+.product-actions .add-to-cart:disabled,.product-modal-actions .add-to-cart:disabled{opacity:.55;cursor:not-allowed;background:#77776e}
