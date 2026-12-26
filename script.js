@@ -88,8 +88,25 @@ document.getElementById("checkoutForm").addEventListener("submit",function(e) {
   const notes = document.getElementById("checkoutNotes").value.trim();
   if (!name || !phone || !location) { showToast("Please complete your name, phone and delivery location."); return; }
   const lines = cart.map(function(item){ return "- " + item.name + " x " + item.quantity + " (" + (item.price ? "KSh " + item.price : "price on enquiry") + ")"; });
-  const message = "Hello BINJO Home & Beyond, I would like to place an order enquiry.\n\nCustomer: " + name + "\nPhone: " + phone + "\nDelivery location: " + location + "\n\nItems:\n" + lines.join("\n") + "\n\nOrder notes: " + (notes || "None") + "\n\nPlease confirm the total price, availability, delivery fee and payment instructions.";
-  openWhatsApp(message);
+  const orderId = crypto.randomUUID();
+  const orderRef = "BINJO-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + orderId.slice(0,6).toUpperCase();
+  const orderItems = cart.map(function(item){ return {product_id:item.key || null,name:item.name,category:item.category,unit_price:item.price || null,quantity:item.quantity}; });
+  const orderPayload = {id:orderId,customer_name:name,customer_phone:phone,delivery_location:location,notes:notes || null,items:orderItems,item_count:cart.reduce(function(total,item){return total+item.quantity;},0),status:"new"};
+  const message = "Hello BINJO Home & Beyond, I would like to place an order enquiry.\\n\\nOrder reference: " + orderRef + "\\nCustomer: " + name + "\\nPhone: " + phone + "\\nDelivery location: " + location + "\\n\\nItems:\\n" + lines.join("\\n") + "\\n\\nOrder notes: " + (notes || "None") + "\\n\\nPlease confirm the total price, availability, delivery fee and payment instructions.";
+  const submitButton = document.querySelector("#checkoutForm button[type='submit']");
+  if (submitButton) submitButton.disabled = true;
+  try {
+    const {error} = await db.from("orders").insert(orderPayload);
+    if (error) throw error;
+    openWhatsApp(message);
+    showToast("Order enquiry saved. WhatsApp will open with your reference: " + orderRef);
+  } catch (error) {
+    console.error("Could not save order in BINJO:", error);
+    openWhatsApp(message + "\\n\\nPlease note: the website could not save this order automatically. Please confirm receipt with BINJO.");
+    showToast("WhatsApp opened, but the order was not saved to the admin dashboard. Please contact BINJO to confirm.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 });
 function escapeProductText(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch) {
