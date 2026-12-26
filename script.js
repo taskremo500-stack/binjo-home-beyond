@@ -161,9 +161,11 @@ function showProductDetails(productIndex) {
   const photo = p.image
     ? '<img class="product-modal-image" src="' + escapeProductText(p.image) + '" alt="' + escapeProductText(p.name) + '">'
     : '<div class="product-modal-placeholder">BINJO</div>';
+  const inStock = p.stock_status !== "sold_out";
+  const stockLabel = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
   document.getElementById("productModalContent").innerHTML =
-    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2><p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p><strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button">Add to cart +</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Final price, options and availability will be confirmed before your order.</small></div></div>';
-  document.getElementById("modalAddToCart").addEventListener("click",function() {
+    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p><strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
+  if (inStock) document.getElementById("modalAddToCart").addEventListener("click",function() {
     const key = p.id || p.name;
     const found = cart.find(function(item){ return item.key === key; });
     if (found) found.quantity++;
@@ -195,7 +197,9 @@ function renderProducts() {
   grid.innerHTML = shown.map(function(p) {
     const index = products.indexOf(p);
     const art = p.image ? '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
-    return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + p.name + '"><div class="product-art">' + art + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '">Add to cart +</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
+    const inStock = p.stock_status !== "sold_out";
+    const stockBadge = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
+    return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + p.name + '"><div class="product-art">' + art + stockBadge + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
   }).join("");
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
 }
@@ -207,6 +211,7 @@ grid.addEventListener("click", function(e) {
   const addBtn = e.target.closest("[data-add-cart]");
   if (addBtn) {
     const p = products[Number(addBtn.dataset.addCart)];
+    if (!p || p.stock_status === "sold_out") { showToast("This product is currently sold out."); return; }
     const key = p.id || p.name;
     const found = cart.find(function(item){ return item.key === key; });
     if (found) found.quantity++;
@@ -256,10 +261,10 @@ document.querySelectorAll("#mainNav a").forEach(function(a) {
 renderProducts();
 renderCart();
 (async function loadLiveCatalogue(){
-  const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active").eq("is_active",true).order("created_at",{ascending:false});
+  const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active,stock_status").eq("is_active",true).order("created_at",{ascending:false});
   if(error){console.warn("BINJO catalogue could not be refreshed from Supabase:",error.message);return;}
   if(data && data.length){
-    products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price};});
+    products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price,stock_status:p.stock_status||"in_stock"};});
     renderProducts();
   }
 })();
