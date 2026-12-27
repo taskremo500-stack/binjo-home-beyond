@@ -22,6 +22,7 @@ let products = [
 let activeCategory = "All";
 let cart = [];
 const selectedCardDesigns = {};
+const selectedCardColours = {};
 try { cart = JSON.parse(localStorage.getItem("binjoCart") || "[]"); } catch (_) { cart = []; }
 const grid = document.getElementById("productGrid");
 const search = document.getElementById("searchInput");
@@ -156,58 +157,31 @@ function closeProductModal() {
   document.getElementById("productModalBackdrop").classList.remove("open");
   document.getElementById("productModalBackdrop").setAttribute("aria-hidden","true");
 }
-function showProductDetails(productIndex, preselectedDesignIndex) {
+function showProductDetails(productIndex, preselectedDesignIndex, preselectedColourIndex) {
   const p = products[productIndex];
   if (!p) return;
-  const photo = p.image
-    ? '<div class="product-colour-stage"><img class="product-modal-image" src="' + escapeProductText(p.image) + '" alt="' + escapeProductText(p.name) + '"><span class="product-colour-tint" id="productColourTint" aria-hidden="true"></span></div>'
-    : '<div class="product-colour-stage product-colour-placeholder"><div class="product-modal-placeholder">BINJO</div><span class="product-colour-tint" id="productColourTint" aria-hidden="true"></span></div>';
+
+  const colourVariants = Array.isArray(p.colour_variants) ? p.colour_variants : [];
+  const selectedColourIndex = Number.isInteger(preselectedColourIndex) ? preselectedColourIndex : -1;
+  const activeColour = selectedColourIndex >= 0 ? colourVariants[selectedColourIndex] : null;
+  const modalPhoto = activeColour ? activeColour.image_url : p.image;
+  const photo = modalPhoto ? '<div class="product-colour-stage"><img class="product-modal-image" id="modalProductImage" src="' + escapeProductText(modalPhoto) + '" alt="' + escapeProductText(p.name) + '"></div>' : '<div class="product-colour-stage product-colour-placeholder"><div class="product-modal-placeholder">BINJO</div></div>';
+  const modalColourButtons = colourVariants.length ? '<div class="card-colour-area modal-colour-area"><div class="card-colour-label">Choose a colour</div><div class="card-colour-buttons">' + colourVariants.map(function(v,i){var initials=String(v.name||"").trim().split(/\\s+/).map(function(w){return w.charAt(0);}).join("").slice(0,2).toUpperCase();return '<button type="button" class="card-colour-option '+(i===selectedColourIndex?'is-selected':'')+'" data-modal-colour="'+i+'" title="'+escapeProductText(v.name)+'" aria-label="'+escapeProductText(v.name)+'" aria-pressed="'+(i===selectedColourIndex?'true':'false')+'">'+escapeProductText(initials)+'</button>';}).join("")+'</div><small id="modalSelectedColourName">'+(activeColour?escapeProductText(activeColour.name):"Select a colour")+'</small><input type="hidden" id="modalSelectedColourIndex" value="'+selectedColourIndex+'"></div>' : "";
   const inStock = p.stock_status !== "sold_out";
   const stockLabel = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
   const printDesigns = Array.isArray(p.print_designs) ? p.print_designs : [];
   const printDesignPicker = printDesigns.length ? '<p class="print-design-heading"><strong>Choose a print design</strong><br><small>Select a design number to preview its photo.</small></p><div class="customer-print-designs">' + printDesigns.map(function(d,i){var designName="Design "+(i+1);return '<button type="button" class="customer-print-design" data-design-index="' + i + '" aria-pressed="false">' + designName + '</button>';}).join("") + '</div><div class="selected-design-preview" id="selectedDesignPreview" aria-live="polite"><span>Select a design to view its photo.</span></div><input type="hidden" id="selectedPrintDesign" value="">' : "";
-  const colourOptions = String(p.available_colours || "").split(",").map(function(c){return c.trim();}).filter(Boolean);
-  const colourPicker = colourOptions.length ? '<label class="colour-picker-label" for="modalProductColour">Choose a colour</label><select id="modalProductColour" class="colour-picker"><option value="">Select a colour</option>' + colourOptions.map(function(c){return '<option value="' + escapeProductText(c) + '">' + escapeProductText(c) + '</option>';}).join("") + '</select>' : "";
   document.getElementById("productModalContent").innerHTML =
-    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p>' + (p.available_colours ? '<p class="product-modal-colours"><strong>Available colours:</strong> ' + escapeProductText(p.available_colours) + '</p>' : '') + colourPicker + printDesignPicker + '<strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
-  const colourSelectForPreview = document.getElementById("modalProductColour");
-  if (colourSelectForPreview) {
-    colourSelectForPreview.addEventListener("change", function() {
-      const tint = document.getElementById("productColourTint");
-      const stage = document.querySelector(".product-colour-stage");
-      const selected = colourSelectForPreview.value;
-      const colourKey = selected.toLowerCase().replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
-      const colourMap = {
-        "black":"#171717","white":"#ffffff","cream":"#fff1d6","ivory":"#fffff0",
-        "grey":"#808080","gray":"#808080","light grey":"#d3d3d3","light gray":"#d3d3d3",
-        "dark grey":"#505050","dark gray":"#505050","charcoal":"#36454f",
-        "navy":"#000080","navy blue":"#000080","blue":"#2455a4","royal blue":"#4169e1",
-        "sky blue":"#87ceeb","baby blue":"#89cff0","teal":"#008080",
-        "green":"#228b22","olive":"#808000","sage":"#9caf88","mint":"#98ffcc",
-        "red":"#c62828","maroon":"#800000","burgundy":"#800020","wine":"#722f37",
-        "pink":"#e8a0b0","light pink":"#ffb6c1","blush":"#de9ca8","hot pink":"#ff69b4",
-        "purple":"#800080","lavender":"#b57edc","lilac":"#c8a2c8",
-        "brown":"#795548","chocolate":"#7b3f00","tan":"#d2b48c","beige":"#d8c3a5",
-        "camel":"#c19a6b","taupe":"#8b8589","gold":"#d4af37","rose gold":"#b76e79",
-        "silver":"#c0c0c0","orange":"#e87524","yellow":"#e6c229"
-      };
-      const previewColour = colourMap[colourKey] || (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(selected) ? selected : selected);
-      if (tint && stage) {
-        tint.style.backgroundColor = previewColour || "transparent";
-        tint.classList.toggle("is-visible", Boolean(selected));
-        stage.classList.toggle("has-colour-preview", Boolean(selected));
-      }
-      let note = document.getElementById("colourPreviewNote");
-      if (selected && !note) {
-        note = document.createElement("small");
-        note.id = "colourPreviewNote";
-        note.className = "colour-preview-note";
-        note.textContent = "Colour preview is illustrative; the final shade may vary slightly from the supplier's product.";
-        colourSelectForPreview.insertAdjacentElement("afterend", note);
-      }
-      if (note) note.hidden = !selected;
+    '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + modalColourButtons + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p>' + printDesignPicker + '<strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
+  document.querySelectorAll("[data-modal-colour]").forEach(function(button){
+    button.addEventListener("click",function(){
+      const index=Number(button.dataset.modalColour),variant=colourVariants[index],image=document.getElementById("modalProductImage");
+      if(image)image.src=variant.image_url;
+      document.querySelectorAll("[data-modal-colour]").forEach(function(other){const chosen=other===button;other.classList.toggle("is-selected",chosen);other.setAttribute("aria-pressed",chosen?"true":"false");});
+      document.getElementById("modalSelectedColourName").textContent=variant.name;
+      document.getElementById("modalSelectedColourIndex").value=String(index);
     });
-  }
+  });
   if (printDesigns.length) {
     document.querySelectorAll("[data-design-index]").forEach(function(button) {
       button.addEventListener("click",function() {
@@ -224,9 +198,10 @@ function showProductDetails(productIndex, preselectedDesignIndex) {
     if (presetButton) presetButton.click();
   }
   if (inStock) document.getElementById("modalAddToCart").addEventListener("click",function() {
-    const selectedColour = document.getElementById("modalProductColour");
-    const colour = selectedColour ? selectedColour.value : "";
-    if (selectedColour && !colour) { showToast("Please choose a colour first."); selectedColour.focus(); return; }
+    const selectedColourIndexField=document.getElementById("modalSelectedColourIndex");
+    const selectedColourVariant=selectedColourIndexField&&Number(selectedColourIndexField.value)>=0?colourVariants[Number(selectedColourIndexField.value)]:null;
+    const colour=selectedColourVariant?selectedColourVariant.name:"";
+    if (colourVariants.length&&!selectedColourVariant) { showToast("Please choose a colour first."); return; }
     const chosenDesign = document.getElementById("selectedPrintDesign");
     if (printDesigns.length && (!chosenDesign || chosenDesign.value === "")) { showToast("Please choose a print design first."); return; }
     const design = chosenDesign && chosenDesign.value !== "" ? printDesigns[Number(chosenDesign.value)] : null;
@@ -234,19 +209,20 @@ function showProductDetails(productIndex, preselectedDesignIndex) {
     const cartKey = key + (colour ? "::" + colour : "") + (design ? "::" + design.name : "");
     const found = cart.find(function(item){ return (item.cartKey || item.key) === cartKey; });
     if (found) found.quantity++;
-    else cart.push({key:key,cartKey:cartKey,name:p.name,category:p.category,colour:colour,print_design:design?design.name:"",print_design_image:design?design.image_url:"",price:p.price || "",quantity:1});
+    else cart.push({key:key,cartKey:cartKey,name:p.name,category:p.category,colour:colour,colour_image:selectedColourVariant?selectedColourVariant.image_url:"",print_design:design?design.name:"",print_design_image:design?design.image_url:"",price:p.price || "",quantity:1});
     saveCart();
     closeProductModal();
     openCart();
     showToast(p.name + " added to your cart.");
   });
   document.getElementById("modalEnquire").addEventListener("click",function() {
-    const selectedColour = document.getElementById("modalProductColour");
-    if (selectedColour && !selectedColour.value) { showToast("Please choose a colour first."); selectedColour.focus(); return; }
+    const selectedColourIndexField=document.getElementById("modalSelectedColourIndex");
+    const selectedColourVariant=selectedColourIndexField&&Number(selectedColourIndexField.value)>=0?colourVariants[Number(selectedColourIndexField.value)]:null;
+    if (colourVariants.length&&!selectedColourVariant) { showToast("Please choose a colour first."); return; }
     const chosenDesign = document.getElementById("selectedPrintDesign");
     if (printDesigns.length && (!chosenDesign || chosenDesign.value === "")) { showToast("Please choose a print design first."); return; }
     const design = chosenDesign && chosenDesign.value !== "" ? printDesigns[Number(chosenDesign.value)] : null;
-    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + (selectedColour ? " in " + selectedColour.value : "") + (design ? ", print design: " + design.name : "") + ". Please confirm the current price, availability, photos and delivery options.");
+    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + (selectedColourVariant ? " in " + selectedColourVariant.name : "") + (design ? ", print design: " + design.name : "") + ". Please confirm the current price, availability, photos and delivery options.");
   });
   document.getElementById("productModalBackdrop").classList.add("open");
   document.getElementById("productModalBackdrop").setAttribute("aria-hidden","false");
@@ -266,13 +242,18 @@ function renderProducts() {
   });
   grid.innerHTML = shown.map(function(p) {
     const index = products.indexOf(p);
-    const art = p.image ? '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
+    const colourVariants = Array.isArray(p.colour_variants) ? p.colour_variants : [];
+    const selectedColourIndex = selectedCardColours[p.id || p.name];
+    const activeVariant = selectedColourIndex === undefined ? null : colourVariants[selectedColourIndex];
+    const cardImage = activeVariant ? activeVariant.image_url : p.image;
+    const art = cardImage ? '<img class="product-card-main-image" src="' + escapeProductText(cardImage) + '" alt="' + escapeProductText(p.name) + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
     const inStock = p.stock_status !== "sold_out";
     const stockBadge = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
+    const colourControls = colourVariants.length ? '<div class="card-colour-area"><div class="card-colour-label">Colours</div><div class="card-colour-buttons">' + colourVariants.map(function(v,i){var initials=String(v.name||"").trim().split(/\\s+/).map(function(w){return w.charAt(0);}).join("").slice(0,2).toUpperCase();return '<button type="button" class="card-colour-option '+(selectedColourIndex===i?'is-selected':'')+'" data-card-colour="'+index+'" data-colour-option="'+i+'" title="'+escapeProductText(v.name)+'" aria-label="'+escapeProductText(v.name)+'" aria-pressed="'+(selectedColourIndex===i?'true':'false')+'">'+escapeProductText(initials)+'</button>';}).join("")+'</div></div>' : '';
     const designs = Array.isArray(p.print_designs) ? p.print_designs : [];
     const selectedIndex = selectedCardDesigns[p.id || p.name];
     const designControls = designs.length ? '<div class="card-design-area"><div class="card-design-label">Available print designs</div><div class="card-design-buttons">' + designs.map(function(d,i){return '<button type="button" class="card-design-option ' + (selectedIndex === i ? 'is-selected' : '') + '" data-card-design="' + index + '" data-design-option="' + i + '" aria-pressed="' + (selectedIndex === i ? 'true' : 'false') + '"><img src="' + escapeProductText(d.image_url) + '" alt="Design ' + (i+1) + '"><span>Design ' + (i+1) + '</span></button>';}).join('') + '</div></div>' : '';
-    return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + escapeProductText(p.name) + '"><div class="product-art">' + art + stockBadge + '</div>' + designControls + '<div class="product-info"><span class="product-category">' + escapeProductText(p.label) + '</span><h3>' + escapeProductText(p.name) + '</h3><p>' + escapeProductText(p.description) + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
+    return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + escapeProductText(p.name) + '"><div class="product-art">' + art + stockBadge + '</div>' + colourControls + designControls + '<div class="product-info"><span class="product-category">' + escapeProductText(p.label) + '</span><h3>' + escapeProductText(p.name) + '</h3><p>' + escapeProductText(p.description) + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
   }).join("");
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
 }
@@ -282,6 +263,17 @@ grid.addEventListener("keydown", function(e) {
   if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showProductDetails(Number(card.dataset.viewProduct)); }
 });
 grid.addEventListener("click", function(e) {
+  const colourBtn=e.target.closest("[data-card-colour]");
+  if(colourBtn){
+    e.preventDefault();e.stopPropagation();
+    const product=products[Number(colourBtn.dataset.cardColour)],variants=Array.isArray(product&&product.colour_variants)?product.colour_variants:[];
+    const option=Number(colourBtn.dataset.colourOption);if(!product||!variants[option])return;
+    selectedCardColours[product.id||product.name]=option;
+    const card=colourBtn.closest(".product-card"),image=card.querySelector(".product-card-main-image");
+    if(image){image.src=variants[option].image_url;image.alt=product.name+" - "+variants[option].name;}
+    card.querySelectorAll("[data-card-colour]").forEach(function(button){const chosen=button===colourBtn;button.classList.toggle("is-selected",chosen);button.setAttribute("aria-pressed",chosen?"true":"false");});
+    return;
+  }
   const designBtn = e.target.closest("[data-card-design]");
   if (designBtn) {
     e.preventDefault();
@@ -304,15 +296,18 @@ grid.addEventListener("click", function(e) {
     const p = products[Number(addBtn.dataset.addCart)];
     if (!p || p.stock_status === "sold_out") { showToast("This product is currently sold out."); return; }
     const designs = Array.isArray(p.print_designs) ? p.print_designs : [];
+    const variants = Array.isArray(p.colour_variants) ? p.colour_variants : [];
+    const selectedColourIndex = selectedCardColours[p.id || p.name];
+    if (variants.length && selectedColourIndex === undefined) { showToast("Please choose a colour below the product photo first."); return; }
     const selectedIndex = selectedCardDesigns[p.id || p.name];
     if (designs.length && selectedIndex === undefined) { showToast("Please choose a print design below the product photo first."); return; }
-    if (p.available_colours && String(p.available_colours).split(",").some(function(c){return c.trim();})) { showProductDetails(Number(addBtn.dataset.addCart), selectedIndex); return; }
+    const colourVariant = variants.length ? variants[selectedColourIndex] : null;
     const design = designs.length ? designs[selectedIndex] : null;
     const key = p.id || p.name;
-    const cartKey = key + (design ? "::" + design.name : "");
+    const cartKey = key + (colourVariant ? "::" + colourVariant.name : "") + (design ? "::" + design.name : "");
     const found = cart.find(function(item){ return (item.cartKey || item.key) === cartKey; });
     if (found) found.quantity++;
-    else cart.push({key:key,cartKey:cartKey,name:p.name,category:p.category,colour:"",print_design:design ? design.name : "",print_design_image:design ? design.image_url : "",price:p.price || "",quantity:1});
+    else cart.push({key:key,cartKey:cartKey,name:p.name,category:p.category,colour:colourVariant ? colourVariant.name : "",colour_image:colourVariant ? colourVariant.image_url : "",print_design:design ? design.name : "",print_design_image:design ? design.image_url : "",price:p.price || "",quantity:1});
     saveCart();
     openCart();
     showToast(p.name + " added to your cart.");
@@ -322,14 +317,18 @@ grid.addEventListener("click", function(e) {
   if (btn) {
     const p = products[Number(btn.dataset.product)];
     const designs = Array.isArray(p && p.print_designs) ? p.print_designs : [];
+    const variants = Array.isArray(p && p.colour_variants) ? p.colour_variants : [];
+    const selectedColourIndex = selectedCardColours[p && (p.id || p.name)];
+    if (variants.length && selectedColourIndex === undefined) { showToast("Please choose a colour below the product photo first."); return; }
+    const selectedColour = variants.length ? variants[selectedColourIndex] : null;
     const selectedIndex = selectedCardDesigns[p && (p.id || p.name)];
     if (designs.length && selectedIndex === undefined) { showToast("Please choose a print design below the product photo first."); return; }
     const design = designs.length ? designs[selectedIndex] : null;
-    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + (design ? ", print design: " + design.name : "") + ". Please confirm the current price, availability, photos and delivery options.");
+    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + (selectedColour ? ", colour: " + selectedColour.name : "") + (design ? ", print design: " + design.name : "") + ". Please confirm the current price, availability, photos and delivery options.");
     return;
   }
   const viewCard = e.target.closest("[data-view-product]");
-  if (viewCard) { showProductDetails(Number(viewCard.dataset.viewProduct)); return; }
+  if (viewCard) { const p=products[Number(viewCard.dataset.viewProduct)];showProductDetails(Number(viewCard.dataset.viewProduct),undefined,selectedCardColours[p&&(p.id||p.name)]);return; }
 });
 document.getElementById("filters").addEventListener("click", function(e) {
   const btn = e.target.closest("[data-filter]");
@@ -364,10 +363,10 @@ document.querySelectorAll("#mainNav a").forEach(function(a) {
 renderProducts();
 renderCart();
 (async function loadLiveCatalogue(){
-  const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active,stock_status,available_colours,print_designs").eq("is_active",true).order("created_at",{ascending:false});
+  const {data,error}=await db.from("products").select("id,name,category,description,price,image_url,is_active,stock_status,available_colours,colour_variants,print_designs").eq("is_active",true).order("created_at",{ascending:false});
   if(error){console.warn("BINJO catalogue could not be refreshed from Supabase:",error.message);return;}
   if(data && data.length){
-    products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price,stock_status:p.stock_status||"in_stock",available_colours:p.available_colours||"",print_designs:Array.isArray(p.print_designs)?p.print_designs:[]};});
+    products=data.map(function(p){return {id:p.id,name:p.name,category:p.category,description:p.description||"",label:p.category+" edit",image:p.image_url||"",price:p.price,stock_status:p.stock_status||"in_stock",available_colours:p.available_colours||"",colour_variants:Array.isArray(p.colour_variants)?p.colour_variants:[],print_designs:Array.isArray(p.print_designs)?p.print_designs:[]};});
     renderProducts();
   }
 })();
