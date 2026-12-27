@@ -27,3 +27,11 @@ ALTER TABLE public.products
   ADD COLUMN IF NOT EXISTS print_designs jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 COMMENT ON COLUMN public.products.print_designs IS 'Array of customer-selectable print designs with name and image_url.';
+
+
+-- BINJO product colour photos
+-- Run once in the BINJO Supabase SQL Editor.
+ALTER TABLE public.products
+  ADD COLUMN IF NOT EXISTS colour_variants jsonb NOT NULL DEFAULT '[]'::jsonb;
+
+COMMENT ON COLUMN public.products.colour_variants IS 'Array of named product colour photos: [{name, image_url}].';
