@@ -108,7 +108,7 @@
 .card-colour-buttons{display:flex;flex-wrap:wrap;gap:7px}
 .card-colour-option{width:34px;height:34px;border:1px solid #cfc5b6;border-radius:50%;background:#fff;color:#202b29;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:700 10px "DM Sans",sans-serif;letter-spacing:-.03em}
 .card-colour-option:hover,.card-colour-option.is-selected{border:2px solid #9a805e;background:#eee4d5;box-shadow:0 0 0 2px rgba(154,128,94,.13)}
-.modal-colour-area{padding:0 0 12px;background:transparent}
+.modal-colour-area{width:100%;padding:0 0 12px;background:transparent}
 .modal-colour-area .card-colour-option{width:39px;height:39px}
 .modal-colour-area small{display:block;margin-top:7px;font-size:11px;color:#77776e}
 .colour-upload-row{display:grid;grid-template-columns:1fr 1.5fr auto;gap:10px;align-items:end;padding:12px;background:#f8f5ef;border:1px solid #e6dfd3;margin:10px 0}
