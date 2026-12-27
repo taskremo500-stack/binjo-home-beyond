@@ -7,16 +7,40 @@ let currentColourVariants = [];
 const say = (id,msg) => { $(id).textContent = msg || ""; };
 function escapeHtml(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function resetForm(){editingId=null;currentImageUrl="";currentPrintDesigns=[];currentColourVariants=[];$("productForm").reset();$("existingPrintDesigns").innerHTML="";$("printDesignPreview").innerHTML="";$("colourVariantRows").innerHTML="";$("savedColourVariants").innerHTML="";$("pActive").checked=true;$("pStock").value="in_stock";$("formTitle").textContent="Add a product";$("saveProductBtn").textContent="Save product";$("cancelEditBtn").classList.add("hidden");}
+async function optimiseImage(file){
+ if(!file || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+ if(file.size>6*1024*1024) throw new Error("Please choose an image smaller than 6 MB.");
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  if(scale===1 && file.size<350*1024){bitmap.close();return file;}
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d",{alpha:true});
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+  if(!blob) return file;
+  return new File([blob],file.name.replace(/\\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+ }catch(_){return file;}
+}
 async function uploadPhoto(file){
  if(!file) return currentImageUrl;
- if(!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
- if(file.size>6*1024*1024) throw new Error("Please choose an image smaller than 6 MB.");
- const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,"-");
- const path=Date.now()+"-"+safeName;
- const {error}=await db.storage.from("binjo-products").upload(path,file,{upsert:false,contentType:file.type});
+ const optimised=await optimiseImage(file);
+ const safeName=optimised.name.toLowerCase().replace(/[^a-z0-9._-]/g,"-");
+ const path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safeName;
+ const {error}=await db.storage.from("binjo-products").upload(path,optimised,{upsert:false,contentType:optimised.type});
  if(error) throw error;
  const {data}=db.storage.from("binjo-products").getPublicUrl(path);
  return data.publicUrl;
+}
+async function mapWithLimit(items,limit,worker){
+ const results=new Array(items.length);let next=0;
+ const runners=Array.from({length:Math.min(limit,items.length)},async()=>{
+  while(next<items.length){const index=next++;results[index]=await worker(items[index],index);}
+ });
+ await Promise.all(runners);return results;
 }
 function renderPrintDesigns(){
  const existing=$("existingPrintDesigns");
@@ -37,21 +61,14 @@ function renderSavedColourVariants(){
 }
 window.addColourVariantRow = addColourVariantRow;
 async function uploadColourVariants(){
- const rows=Array.from($("colourVariantRows").querySelectorAll(".colour-upload-row")),uploaded=[];
- for(const row of rows){
-  const name=row.querySelector(".colour-variant-name").value.trim(),file=row.querySelector(".colour-variant-file").files[0];
-  if(!name||!file)throw new Error("For every new colour, enter its name and choose its matching photo.");
-  const url=await uploadPhoto(file);uploaded.push({name:name,image_url:url});
- }
- return uploaded;
+ const rows=Array.from($("colourVariantRows").querySelectorAll(".colour-upload-row"));
+ const entries=rows.map(row=>({name:row.querySelector(".colour-variant-name").value.trim(),file:row.querySelector(".colour-variant-file").files[0]}));
+ if(entries.some(item=>!item.name||!item.file))throw new Error("For every new colour, enter its name and choose its matching photo.");
+ return mapWithLimit(entries,3,async item=>({name:item.name,image_url:await uploadPhoto(item.file)}));
 }
 async function uploadPrintDesigns(files){
- const uploaded=[];
- for(const file of Array.from(files||[])){
-  const url=await uploadPhoto(file);
-  uploaded.push({name:"Design "+(currentPrintDesigns.length+uploaded.length+1),image_url:url});
- }
- return uploaded;
+ const selected=Array.from(files||[]);
+ return mapWithLimit(selected,3,async(file,index)=>({name:"Design "+(currentPrintDesigns.length+index+1),image_url:await uploadPhoto(file)}));
 }
 async function loadProducts(){
  const target=$("productList");target.textContent="Loading products…";
@@ -104,9 +121,12 @@ $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("das
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();$("saveProductBtn").disabled=true;say("productStatus","Saving product…");
  try{
-  const imageUrl=await uploadPhoto($("pImage").files[0]);
-  const newPrintDesigns=await uploadPrintDesigns($("pPrintDesigns").files);
-  const newColourVariants=await uploadColourVariants();
+  say("productStatus","Preparing and uploading photos…");
+  const [imageUrl,newPrintDesigns,newColourVariants]=await Promise.all([
+   uploadPhoto($("pImage").files[0]),
+   uploadPrintDesigns($("pPrintDesigns").files),
+   uploadColourVariants()
+  ]);
   const payload={name:$("pName").value.trim(),category:$("pCategory").value,description:$("pDescription").value.trim(),price:$("pPrice").value===""?null:Number($("pPrice").value),image_url:imageUrl||null,is_active:$("pActive").checked,stock_status:$("pStock").value,available_colours:"",colour_variants:currentColourVariants.concat(newColourVariants),print_designs:currentPrintDesigns.concat(newPrintDesigns)};
   const result=editingId?await db.from("products").update(payload).eq("id",editingId):await db.from("products").insert(payload);
   if(result.error) throw result.error;
