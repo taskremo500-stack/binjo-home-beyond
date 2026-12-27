@@ -113,3 +113,22 @@
 .colour-upload-row .field{margin:0}
 .colour-upload-row .btn{padding:10px}
 @media(max-width:620px){.card-colour-area{padding:8px 9px 0}.card-colour-option{min-height:31px;padding:6px 10px;font-size:10px}.colour-upload-row{grid-template-columns:1fr}.colour-upload-row .btn{justify-self:start}}
+
+
+/* Faster, lighter transitions on phones */
+@media (max-width:620px){
+ html{scroll-behavior:auto}
+ .hero-slide,
+ .hero-slide.is-active{transform:none;transition:opacity .28s ease}
+ .product-modal-backdrop{transition:opacity .16s ease}
+ .cart-backdrop{transition:opacity .16s ease}
+ .cart-drawer{transition:transform .18s ease}
+ .product-card{transition:none}
+ .product-card:hover{transform:none;box-shadow:none}
+ .card-colour-option,
+ .card-design-option{transition:none}
+ .hero-floating-logo{animation:none}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
