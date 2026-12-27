@@ -21,6 +21,7 @@ let products = [
 ];
 let activeCategory = "All";
 let cart = [];
+const selectedCardDesigns = {};
 try { cart = JSON.parse(localStorage.getItem("binjoCart") || "[]"); } catch (_) { cart = []; }
 const grid = document.getElementById("productGrid");
 const search = document.getElementById("searchInput");
@@ -155,7 +156,7 @@ function closeProductModal() {
   document.getElementById("productModalBackdrop").classList.remove("open");
   document.getElementById("productModalBackdrop").setAttribute("aria-hidden","true");
 }
-function showProductDetails(productIndex) {
+function showProductDetails(productIndex, preselectedDesignIndex) {
   const p = products[productIndex];
   if (!p) return;
   const photo = p.image
@@ -179,6 +180,10 @@ function showProductDetails(productIndex) {
         document.getElementById("selectedDesignPreview").innerHTML='<strong>Design '+(index+1)+'</strong><img src="'+escapeProductText(design.image_url)+'" alt="Design '+(index+1)+' preview">';
       });
     });
+  }
+  if (printDesigns.length && Number.isInteger(preselectedDesignIndex) && preselectedDesignIndex >= 0 && preselectedDesignIndex < printDesigns.length) {
+    const presetButton = document.querySelector('#productModalContent [data-design-index="' + preselectedDesignIndex + '"]');
+    if (presetButton) presetButton.click();
   }
   if (inStock) document.getElementById("modalAddToCart").addEventListener("click",function() {
     const selectedColour = document.getElementById("modalProductColour");
@@ -226,35 +231,67 @@ function renderProducts() {
     const art = p.image ? '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
     const inStock = p.stock_status !== "sold_out";
     const stockBadge = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
-    return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + p.name + '"><div class="product-art">' + art + stockBadge + '</div><div class="product-info"><span class="product-category">' + p.label + '</span><h3>' + p.name + '</h3><p>' + p.description + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + p.price : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
+    const designs = Array.isArray(p.print_designs) ? p.print_designs : [];
+    const selectedIndex = selectedCardDesigns[p.id || p.name];
+    const designControls = designs.length ? '<div class="card-design-area"><div class="card-design-label">Available print designs</div><div class="card-design-buttons">' + designs.map(function(d,i){return '<button type="button" class="card-design-button ' + (selectedIndex === i ? 'is-selected' : '') + '" data-card-design="' + index + '" data-design-option="' + i + '" aria-pressed="' + (selectedIndex === i ? 'true' : 'false') + '">Design ' + (i+1) + '</button>';}).join('') + '</div><div class="card-design-preview" ' + (selectedIndex === undefined ? 'hidden' : '') + '>' + (selectedIndex !== undefined && designs[selectedIndex] ? '<img src="' + escapeProductText(designs[selectedIndex].image_url) + '" alt="Design ' + (selectedIndex+1) + ' preview"><span>Design ' + (selectedIndex+1) + '</span>' : '') + '</div></div>' : '';
+    return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + escapeProductText(p.name) + '"><div class="product-art">' + art + stockBadge + '</div>' + designControls + '<div class="product-info"><span class="product-category">' + escapeProductText(p.label) + '</span><h3>' + escapeProductText(p.name) + '</h3><p>' + escapeProductText(p.description) + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
   }).join("");
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
 }
 grid.addEventListener("keydown", function(e) {
+  if (e.target.closest("button")) return;
   const card = e.target.closest("[data-view-product]");
   if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showProductDetails(Number(card.dataset.viewProduct)); }
 });
 grid.addEventListener("click", function(e) {
+  const designBtn = e.target.closest("[data-card-design]");
+  if (designBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const product = products[Number(designBtn.dataset.cardDesign)];
+    const designs = Array.isArray(product && product.print_designs) ? product.print_designs : [];
+    const option = Number(designBtn.dataset.designOption);
+    if (!product || !designs[option]) return;
+    const designKey = product.id || product.name;
+    selectedCardDesigns[designKey] = option;
+    const card = designBtn.closest(".product-card");
+    card.querySelectorAll("[data-card-design]").forEach(function(button){const selected=button===designBtn;button.classList.toggle("is-selected",selected);button.setAttribute("aria-pressed",selected?"true":"false");});
+    const preview = card.querySelector(".card-design-preview");
+    preview.hidden = false;
+    preview.innerHTML = '<img src="' + escapeProductText(designs[option].image_url) + '" alt="Design ' + (option+1) + ' preview"><span>Design ' + (option+1) + '</span>';
+    return;
+  }
   const addBtn = e.target.closest("[data-add-cart]");
   if (addBtn) {
     const p = products[Number(addBtn.dataset.addCart)];
     if (!p || p.stock_status === "sold_out") { showToast("This product is currently sold out."); return; }
-    if (p.available_colours && String(p.available_colours).split(",").some(function(c){return c.trim();})) { showProductDetails(Number(addBtn.dataset.addCart)); return; }
+    const designs = Array.isArray(p.print_designs) ? p.print_designs : [];
+    const selectedIndex = selectedCardDesigns[p.id || p.name];
+    if (designs.length && selectedIndex === undefined) { showToast("Please choose a print design below the product photo first."); return; }
+    if (p.available_colours && String(p.available_colours).split(",").some(function(c){return c.trim();})) { showProductDetails(Number(addBtn.dataset.addCart), selectedIndex); return; }
+    const design = designs.length ? designs[selectedIndex] : null;
     const key = p.id || p.name;
-    const found = cart.find(function(item){ return item.key === key && !item.colour; });
+    const cartKey = key + (design ? "::" + design.name : "");
+    const found = cart.find(function(item){ return (item.cartKey || item.key) === cartKey; });
     if (found) found.quantity++;
-    else cart.push({key:key,cartKey:key,name:p.name,category:p.category,colour:"",price:p.price || "",quantity:1});
+    else cart.push({key:key,cartKey:cartKey,name:p.name,category:p.category,colour:"",print_design:design ? design.name : "",print_design_image:design ? design.image_url : "",price:p.price || "",quantity:1});
     saveCart();
     openCart();
     showToast(p.name + " added to your cart.");
     return;
   }
+  const btn = e.target.closest("[data-product]");
+  if (btn) {
+    const p = products[Number(btn.dataset.product)];
+    const designs = Array.isArray(p && p.print_designs) ? p.print_designs : [];
+    const selectedIndex = selectedCardDesigns[p && (p.id || p.name)];
+    if (designs.length && selectedIndex === undefined) { showToast("Please choose a print design below the product photo first."); return; }
+    const design = designs.length ? designs[selectedIndex] : null;
+    openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + (design ? ", print design: " + design.name : "") + ". Please confirm the current price, availability, photos and delivery options.");
+    return;
+  }
   const viewCard = e.target.closest("[data-view-product]");
   if (viewCard) { showProductDetails(Number(viewCard.dataset.viewProduct)); return; }
-  const btn = e.target.closest("[data-product]");
-  if (!btn) return;
-  const p = products[Number(btn.dataset.product)];
-  openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + ". Please confirm the current price, availability, photos and delivery options.");
 });
 document.getElementById("filters").addEventListener("click", function(e) {
   const btn = e.target.closest("[data-filter]");
