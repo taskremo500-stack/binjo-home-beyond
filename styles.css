@@ -87,3 +87,17 @@
 
 /* Print design photo upload and customer choices */
 .print-design-preview{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.print-design-thumb{display:inline-flex;flex-direction:column;gap:5px;width:104px;font-size:11px;color:#665f55}.print-design-thumb img{width:104px;height:104px;object-fit:cover;border:1px solid #ddd5c9;border-radius:4px}.print-design-heading{margin:18px 0 9px;font-size:13px}.customer-print-designs{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 14px}.customer-print-design{border:1px solid #cfc5b6;background:#fff;color:#202b29;padding:11px 17px;border-radius:3px;cursor:pointer;font:600 13px "DM Sans",sans-serif}.customer-print-design.is-selected{border:2px solid #9a805e;background:#f2eadc;color:#202b29}.selected-design-preview{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:8px 0 18px;padding:10px;border:1px solid #ddd5c9;background:#fff;color:#665f55;font-size:12px}.selected-design-preview img{display:block;max-width:100%;width:min(100%,340px);max-height:300px;object-fit:contain;background:#f5f1e9}
+
+
+/* Print design choices directly on the main product cards */
+.card-design-area{padding:10px 13px 0;background:#faf8f3}
+.card-design-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#76664f;margin-bottom:7px}
+.card-design-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.card-design-button{border:1px solid #cfc5b6;background:#fff;color:#202b29;border-radius:3px;padding:7px 10px;font:600 10px "DM Sans",sans-serif;cursor:pointer}
+.card-design-button:hover,.card-design-button.is-selected{border-color:#9a805e;background:#eee4d5;color:#202b29}
+.card-design-preview{display:flex;align-items:center;gap:9px;margin-top:9px;padding:7px;background:#f1eee7;border:1px solid #e1d8ca}
+.card-design-preview[hidden]{display:none}
+.card-design-preview img{width:58px;height:58px;object-fit:cover;background:#fff;border:1px solid #ddd5c9}
+.card-design-preview span{font-size:10px;font-weight:700;color:#665f55}
+.card-design-area button{position:relative;z-index:2}
+@media(max-width:620px){.card-design-area{padding:9px 9px 0}.card-design-button{padding:7px 8px;font-size:9px}.card-design-preview img{width:50px;height:50px}}
