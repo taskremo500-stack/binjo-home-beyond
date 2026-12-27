@@ -19,16 +19,16 @@ async function uploadPhoto(file){
 }
 function renderPrintDesigns(){
  const existing=$("existingPrintDesigns");
- existing.innerHTML=currentPrintDesigns.length?'<p class="muted">Saved print designs (kept when you update this product):</p>'+currentPrintDesigns.map(d=>'<span class="print-design-thumb"><img src="'+escapeHtml(d.image_url)+'" alt="'+escapeHtml(d.name)+'"><small>'+escapeHtml(d.name)+'</small></span>').join(""):"";
+ existing.innerHTML=currentPrintDesigns.length?'<p class="muted">Saved print designs (kept when you update this product):</p>'+currentPrintDesigns.map((d,i)=>'<span class="print-design-thumb"><img src="'+escapeHtml(d.image_url)+'" alt="Design '+(i+1)+'"><small>Design '+(i+1)+'</small></span>').join(""):"";
  const files=Array.from($("pPrintDesigns").files||[]);
- $("printDesignPreview").innerHTML=files.map(file=>'<span class="print-design-thumb"><img src="'+URL.createObjectURL(file)+'" alt=""><small>'+escapeHtml(file.name.replace(/\\.[^.]+$/,""))+'</small></span>').join("");
+ $("printDesignPreview").innerHTML=files.map((file,i)=>'<span class="print-design-thumb"><img src="'+URL.createObjectURL(file)+'" alt="Design '+(currentPrintDesigns.length+i+1)+'"><small>Design '+(currentPrintDesigns.length+i+1)+'</small></span>').join("");
 }
 $("pPrintDesigns").addEventListener("change",renderPrintDesigns);
 async function uploadPrintDesigns(files){
  const uploaded=[];
  for(const file of Array.from(files||[])){
   const url=await uploadPhoto(file);
-  uploaded.push({name:file.name.replace(/\\.[^.]+$/,"").replace(/[-_]+/g," ").trim()||"Print design",image_url:url});
+  uploaded.push({name:"Design "+(currentPrintDesigns.length+uploaded.length+1),image_url:url});
  }
  return uploaded;
 }
@@ -95,7 +95,7 @@ $("productForm").addEventListener("submit",async e=>{
 $("cancelEditBtn").addEventListener("click",resetForm);
 $("productList").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
- if(edit){const {data,error}=await db.from("products").select("*").eq("id",edit.dataset.edit).single();if(error){say("productStatus",error.message);return;}editingId=data.id;currentImageUrl=data.image_url||"";$("pName").value=data.name;$("pCategory").value=data.category;$("pDescription").value=data.description||"";$("pPrice").value=data.price??"";$("pActive").checked=!!data.is_active;$("pStock").value=data.stock_status||"in_stock";$("pColours").value=data.available_colours||"";currentPrintDesigns=Array.isArray(data.print_designs)?data.print_designs:[];$("pImage").value="";$("pPrintDesigns").value="";renderPrintDesigns();$("formTitle").textContent="Edit product";$("saveProductBtn").textContent="Update product";$("cancelEditBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+ if(edit){const {data,error}=await db.from("products").select("*").eq("id",edit.dataset.edit).single();if(error){say("productStatus",error.message);return;}editingId=data.id;currentImageUrl=data.image_url||"";$("pName").value=data.name;$("pCategory").value=data.category;$("pDescription").value=data.description||"";$("pPrice").value=data.price??"";$("pActive").checked=!!data.is_active;$("pStock").value=data.stock_status||"in_stock";$("pColours").value=data.available_colours||"";currentPrintDesigns=Array.isArray(data.print_designs)?data.print_designs.map((d,i)=>({...d,name:"Design "+(i+1)})):[];$("pImage").value="";$("pPrintDesigns").value="";renderPrintDesigns();$("formTitle").textContent="Edit product";$("saveProductBtn").textContent="Update product";$("cancelEditBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
  if(del&&confirm("Delete this product?")){const {error}=await db.from("products").delete().eq("id",del.dataset.delete);if(error)say("productStatus",error.message);else{say("productStatus","Product deleted.");await loadProducts();}}
 });
 $("refreshProducts").addEventListener("click",loadProducts);$("refreshEnquiries").addEventListener("click",loadEnquiries);$("refreshOrders").addEventListener("click",loadOrders);
