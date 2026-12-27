@@ -99,3 +99,14 @@
 .card-design-option:hover,.card-design-option.is-selected{border:2px solid #9a805e;background:#eee4d5}
 .card-design-area button{position:relative;z-index:2}
 @media(max-width:620px){.card-design-area{padding:9px 9px 0}.card-design-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.card-design-option{padding:4px;font-size:9px}}
+
+
+/* Live customer colour preview */
+.product-colour-stage{position:relative;width:100%;height:430px;max-height:55vh;display:grid;place-items:center;overflow:hidden;background:#eee9e0}
+.product-colour-stage .product-modal-image{display:block;width:100%;height:100%;max-height:none;object-fit:contain;position:relative;z-index:0}
+.product-colour-tint{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:color;transition:opacity .25s ease}
+.product-colour-tint.is-visible{opacity:.78}
+.product-colour-placeholder .product-modal-placeholder{position:relative;z-index:0}
+.product-colour-placeholder .product-colour-tint{z-index:1}
+.colour-preview-note{display:block;margin:-7px 0 14px;max-width:340px;font-size:10px;line-height:1.5;color:#858378}
+@media(max-width:620px){.product-colour-stage{height:250px;max-height:none}}
