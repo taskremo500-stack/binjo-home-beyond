@@ -101,12 +101,17 @@
 @media(max-width:620px){.card-design-area{padding:9px 9px 0}.card-design-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.card-design-option{padding:4px;font-size:9px}}
 
 
-/* Live customer colour preview */
-.product-colour-stage{position:relative;width:100%;height:430px;max-height:55vh;display:grid;place-items:center;overflow:hidden;background:#eee9e0}
-.product-colour-stage .product-modal-image{display:block;width:100%;height:100%;max-height:none;object-fit:contain;position:relative;z-index:0}
-.product-colour-tint{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:color;transition:opacity .25s ease}
-.product-colour-tint.is-visible{opacity:.78}
-.product-colour-placeholder .product-modal-placeholder{position:relative;z-index:0}
-.product-colour-placeholder .product-colour-tint{z-index:1}
-.colour-preview-note{display:block;margin:-7px 0 14px;max-width:340px;font-size:10px;line-height:1.5;color:#858378}
-@media(max-width:620px){.product-colour-stage{height:250px;max-height:none}}
+
+/* Product colour photo selectors */
+.card-colour-area{padding:9px 13px 0;background:#faf8f3}
+.card-colour-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#76664f;margin-bottom:7px}
+.card-colour-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.card-colour-option{width:34px;height:34px;border:1px solid #cfc5b6;border-radius:50%;background:#fff;color:#202b29;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:700 10px "DM Sans",sans-serif;letter-spacing:-.03em}
+.card-colour-option:hover,.card-colour-option.is-selected{border:2px solid #9a805e;background:#eee4d5;box-shadow:0 0 0 2px rgba(154,128,94,.13)}
+.modal-colour-area{padding:0 0 12px;background:transparent}
+.modal-colour-area .card-colour-option{width:39px;height:39px}
+.modal-colour-area small{display:block;margin-top:7px;font-size:11px;color:#77776e}
+.colour-upload-row{display:grid;grid-template-columns:1fr 1.5fr auto;gap:10px;align-items:end;padding:12px;background:#f8f5ef;border:1px solid #e6dfd3;margin:10px 0}
+.colour-upload-row .field{margin:0}
+.colour-upload-row .btn{padding:10px}
+@media(max-width:620px){.card-colour-area{padding:8px 9px 0}.card-colour-option{width:31px;height:31px;font-size:9px}.colour-upload-row{grid-template-columns:1fr}.colour-upload-row .btn{justify-self:start}}
