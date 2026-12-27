@@ -164,18 +164,29 @@ function showProductDetails(productIndex) {
   const inStock = p.stock_status !== "sold_out";
   const stockLabel = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
   const printDesigns = Array.isArray(p.print_designs) ? p.print_designs : [];
-  const printDesignPicker = printDesigns.length ? '<p class="print-design-heading"><strong>Choose a print design</strong><br><small>Tap one of the designs below to select it.</small></p><div class="customer-print-designs">' + printDesigns.map(function(d,i){var designName="Design "+(i+1);return '<label class="customer-print-design"><input type="radio" name="modalPrintDesign" value="' + i + '"><img src="' + escapeProductText(d.image_url) + '" alt="' + designName + '"><span>' + designName + '</span></label>';}).join("") + '</div>' : "";
+  const printDesignPicker = printDesigns.length ? '<p class="print-design-heading"><strong>Choose a print design</strong><br><small>Select a design number to preview its photo.</small></p><div class="customer-print-designs">' + printDesigns.map(function(d,i){var designName="Design "+(i+1);return '<button type="button" class="customer-print-design" data-design-index="' + i + '" aria-pressed="false">' + designName + '</button>';}).join("") + '</div><div class="selected-design-preview" id="selectedDesignPreview" aria-live="polite"><span>Select a design to view its photo.</span></div><input type="hidden" id="selectedPrintDesign" value="">' : "";
   const colourOptions = String(p.available_colours || "").split(",").map(function(c){return c.trim();}).filter(Boolean);
   const colourPicker = colourOptions.length ? '<label class="colour-picker-label" for="modalProductColour">Choose a colour</label><select id="modalProductColour" class="colour-picker"><option value="">Select a colour</option>' + colourOptions.map(function(c){return '<option value="' + escapeProductText(c) + '">' + escapeProductText(c) + '</option>';}).join("") + '</select>' : "";
   document.getElementById("productModalContent").innerHTML =
     '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p>' + (p.available_colours ? '<p class="product-modal-colours"><strong>Available colours:</strong> ' + escapeProductText(p.available_colours) + '</p>' : '') + colourPicker + printDesignPicker + '<strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
+  if (printDesigns.length) {
+    document.querySelectorAll("[data-design-index]").forEach(function(button) {
+      button.addEventListener("click",function() {
+        const index=Number(button.dataset.designIndex);
+        const design=printDesigns[index];
+        document.getElementById("selectedPrintDesign").value=String(index);
+        document.querySelectorAll("[data-design-index]").forEach(function(other){other.classList.toggle("is-selected",other===button);other.setAttribute("aria-pressed",other===button?"true":"false");});
+        document.getElementById("selectedDesignPreview").innerHTML='<strong>Design '+(index+1)+'</strong><img src="'+escapeProductText(design.image_url)+'" alt="Design '+(index+1)+' preview">';
+      });
+    });
+  }
   if (inStock) document.getElementById("modalAddToCart").addEventListener("click",function() {
     const selectedColour = document.getElementById("modalProductColour");
     const colour = selectedColour ? selectedColour.value : "";
     if (selectedColour && !colour) { showToast("Please choose a colour first."); selectedColour.focus(); return; }
-    const chosenDesign = document.querySelector('input[name="modalPrintDesign"]:checked');
-    if (printDesigns.length && !chosenDesign) { showToast("Please choose a print design first."); return; }
-    const design = chosenDesign ? printDesigns[Number(chosenDesign.value)] : null;
+    const chosenDesign = document.getElementById("selectedPrintDesign");
+    if (printDesigns.length && (!chosenDesign || chosenDesign.value === "")) { showToast("Please choose a print design first."); return; }
+    const design = chosenDesign && chosenDesign.value !== "" ? printDesigns[Number(chosenDesign.value)] : null;
     const key = p.id || p.name;
     const cartKey = key + (colour ? "::" + colour : "") + (design ? "::" + design.name : "");
     const found = cart.find(function(item){ return (item.cartKey || item.key) === cartKey; });
@@ -189,9 +200,9 @@ function showProductDetails(productIndex) {
   document.getElementById("modalEnquire").addEventListener("click",function() {
     const selectedColour = document.getElementById("modalProductColour");
     if (selectedColour && !selectedColour.value) { showToast("Please choose a colour first."); selectedColour.focus(); return; }
-    const chosenDesign = document.querySelector('input[name="modalPrintDesign"]:checked');
-    if (printDesigns.length && !chosenDesign) { showToast("Please choose a print design first."); return; }
-    const design = chosenDesign ? printDesigns[Number(chosenDesign.value)] : null;
+    const chosenDesign = document.getElementById("selectedPrintDesign");
+    if (printDesigns.length && (!chosenDesign || chosenDesign.value === "")) { showToast("Please choose a print design first."); return; }
+    const design = chosenDesign && chosenDesign.value !== "" ? printDesigns[Number(chosenDesign.value)] : null;
     openWhatsApp("Hello BINJO Home & Beyond, I'm interested in: " + p.name + (selectedColour ? " in " + selectedColour.value : "") + (design ? ", print design: " + design.name : "") + ". Please confirm the current price, availability, photos and delivery options.");
   });
   document.getElementById("productModalBackdrop").classList.add("open");
