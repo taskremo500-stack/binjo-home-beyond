@@ -176,8 +176,24 @@ function showProductDetails(productIndex, preselectedDesignIndex) {
       const tint = document.getElementById("productColourTint");
       const stage = document.querySelector(".product-colour-stage");
       const selected = colourSelectForPreview.value;
+      const colourKey = selected.toLowerCase().replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
+      const colourMap = {
+        "black":"#171717","white":"#ffffff","cream":"#fff1d6","ivory":"#fffff0",
+        "grey":"#808080","gray":"#808080","light grey":"#d3d3d3","light gray":"#d3d3d3",
+        "dark grey":"#505050","dark gray":"#505050","charcoal":"#36454f",
+        "navy":"#000080","navy blue":"#000080","blue":"#2455a4","royal blue":"#4169e1",
+        "sky blue":"#87ceeb","baby blue":"#89cff0","teal":"#008080",
+        "green":"#228b22","olive":"#808000","sage":"#9caf88","mint":"#98ffcc",
+        "red":"#c62828","maroon":"#800000","burgundy":"#800020","wine":"#722f37",
+        "pink":"#e8a0b0","light pink":"#ffb6c1","blush":"#de9ca8","hot pink":"#ff69b4",
+        "purple":"#800080","lavender":"#b57edc","lilac":"#c8a2c8",
+        "brown":"#795548","chocolate":"#7b3f00","tan":"#d2b48c","beige":"#d8c3a5",
+        "camel":"#c19a6b","taupe":"#8b8589","gold":"#d4af37","rose gold":"#b76e79",
+        "silver":"#c0c0c0","orange":"#e87524","yellow":"#e6c229"
+      };
+      const previewColour = colourMap[colourKey] || (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(selected) ? selected : selected);
       if (tint && stage) {
-        tint.style.backgroundColor = selected || "transparent";
+        tint.style.backgroundColor = previewColour || "transparent";
         tint.classList.toggle("is-visible", Boolean(selected));
         stage.classList.toggle("has-colour-preview", Boolean(selected));
       }
