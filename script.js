@@ -23,6 +23,7 @@ let activeCategory = "All";
 let cart = [];
 const selectedCardDesigns = {};
 const selectedCardColours = {};
+const selectedCardImageMode = {};
 try { cart = JSON.parse(localStorage.getItem("binjoCart") || "[]"); } catch (_) { cart = []; }
 const grid = document.getElementById("productGrid");
 const search = document.getElementById("searchInput");
@@ -164,7 +165,8 @@ function showProductDetails(productIndex, preselectedDesignIndex, preselectedCol
   const colourVariants = Array.isArray(p.colour_variants) ? p.colour_variants : [];
   const selectedColourIndex = Number.isInteger(preselectedColourIndex) ? preselectedColourIndex : -1;
   const activeColour = selectedColourIndex >= 0 ? colourVariants[selectedColourIndex] : null;
-  const modalPhoto = activeColour ? activeColour.image_url : p.image;
+  const activeDesign = Number.isInteger(preselectedDesignIndex) && preselectedDesignIndex >= 0 ? (Array.isArray(p.print_designs) ? p.print_designs[preselectedDesignIndex] : null) : null;
+  const modalPhoto = activeDesign ? activeDesign.image_url : activeColour ? activeColour.image_url : p.image;
   const photo = modalPhoto ? '<div class="product-colour-stage"><img class="product-modal-image" id="modalProductImage" src="' + escapeProductText(modalPhoto) + '" alt="' + escapeProductText(p.name) + '"></div>' : '<div class="product-colour-stage product-colour-placeholder"><div class="product-modal-placeholder">BINJO</div></div>';
   const modalColourButtons = colourVariants.length ? '<div class="card-colour-area modal-colour-area"><div class="card-colour-label">Choose a colour</div><div class="card-colour-buttons">' + colourVariants.map(function(v,i){var initials=String(v.name||"").trim();return '<button type="button" class="card-colour-option '+(i===selectedColourIndex?'is-selected':'')+'" data-modal-colour="'+i+'" title="'+escapeProductText(v.name)+'" aria-label="'+escapeProductText(v.name)+'" aria-pressed="'+(i===selectedColourIndex?'true':'false')+'">'+escapeProductText(initials)+'</button>';}).join("")+'</div><small id="modalSelectedColourName">'+(activeColour?escapeProductText(activeColour.name):"Select a colour")+'</small><input type="hidden" id="modalSelectedColourIndex" value="'+selectedColourIndex+'"></div>' : "";
   const inStock = p.stock_status !== "sold_out";
@@ -188,6 +190,7 @@ function showProductDetails(productIndex, preselectedDesignIndex, preselectedCol
         const index=Number(button.dataset.designIndex);
         const design=printDesigns[index];
         document.getElementById("selectedPrintDesign").value=String(index);
+        const modalImage=document.getElementById("modalProductImage");if(modalImage){modalImage.src=design.image_url;modalImage.alt=p.name+" - Design "+(index+1);}
         document.querySelectorAll("[data-design-index]").forEach(function(other){other.classList.toggle("is-selected",other===button);other.setAttribute("aria-pressed",other===button?"true":"false");});
         document.getElementById("selectedDesignPreview").innerHTML='<strong>Design '+(index+1)+'</strong><img src="'+escapeProductText(design.image_url)+'" alt="Design '+(index+1)+' preview">';
       });
@@ -245,14 +248,17 @@ function renderProducts() {
     const colourVariants = Array.isArray(p.colour_variants) ? p.colour_variants : [];
     const selectedColourIndex = selectedCardColours[p.id || p.name];
     const activeVariant = selectedColourIndex === undefined ? null : colourVariants[selectedColourIndex];
-    const cardImage = activeVariant ? activeVariant.image_url : p.image;
+    const designsForCard = Array.isArray(p.print_designs) ? p.print_designs : [];
+    const selectedDesignForCard = selectedCardDesigns[p.id || p.name];
+    const imageMode = selectedCardImageMode[p.id || p.name];
+    const cardImage = imageMode === "design" && designsForCard[selectedDesignForCard] ? designsForCard[selectedDesignForCard].image_url : imageMode === "colour" && activeVariant ? activeVariant.image_url : p.image;
     const art = cardImage ? '<img class="product-card-main-image" src="' + escapeProductText(cardImage) + '" alt="' + escapeProductText(p.name) + '" loading="lazy">' : '<span class="product-placeholder">B.</span>';
     const inStock = p.stock_status !== "sold_out";
     const stockBadge = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
     const colourControls = colourVariants.length ? '<div class="card-colour-area"><div class="card-colour-label">Colours</div><div class="card-colour-buttons">' + colourVariants.map(function(v,i){var initials=String(v.name||"").trim();return '<button type="button" class="card-colour-option '+(selectedColourIndex===i?'is-selected':'')+'" data-card-colour="'+index+'" data-colour-option="'+i+'" title="'+escapeProductText(v.name)+'" aria-label="'+escapeProductText(v.name)+'" aria-pressed="'+(selectedColourIndex===i?'true':'false')+'">'+escapeProductText(initials)+'</button>';}).join("")+'</div></div>' : '';
     const designs = Array.isArray(p.print_designs) ? p.print_designs : [];
     const selectedIndex = selectedCardDesigns[p.id || p.name];
-    const designControls = designs.length ? '<div class="card-design-area"><div class="card-design-label">Available print designs</div><div class="card-design-buttons">' + designs.map(function(d,i){return '<button type="button" class="card-design-option ' + (selectedIndex === i ? 'is-selected' : '') + '" data-card-design="' + index + '" data-design-option="' + i + '" aria-pressed="' + (selectedIndex === i ? 'true' : 'false') + '"><img src="' + escapeProductText(d.image_url) + '" alt="Design ' + (i+1) + '"><span>Design ' + (i+1) + '</span></button>';}).join('') + '</div></div>' : '';
+    const designControls = designs.length ? '<div class="card-design-area"><div class="card-design-label">Print designs</div><div class="card-design-buttons">' + designs.map(function(d,i){return '<button type="button" class="card-design-option ' + (selectedIndex === i ? 'is-selected' : '') + '" data-card-design="' + index + '" data-design-option="' + i + '" aria-pressed="' + (selectedIndex === i ? 'true' : 'false') + '">Design ' + (i+1) + '</button>';}).join('') + '</div></div>' : '';
     return '<article class="product-card" data-view-product="' + index + '" tabindex="0" role="button" aria-label="View ' + escapeProductText(p.name) + '"><div class="product-art">' + art + stockBadge + '</div>' + colourControls + designControls + '<div class="product-info"><span class="product-category">' + escapeProductText(p.label) + '</span><h3>' + escapeProductText(p.name) + '</h3><p>' + escapeProductText(p.description) + '</p><div class="product-actions"><span class="muted">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</span><button class="add-to-cart" data-add-cart="' + index + '" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" data-product="' + index + '">Enquire ↗</button></div></div></article>';
   }).join("");
   if (!shown.length) grid.innerHTML = '<p class="muted">No products match your search. Try another word or collection.</p>';
@@ -269,6 +275,7 @@ grid.addEventListener("click", function(e) {
     const product=products[Number(colourBtn.dataset.cardColour)],variants=Array.isArray(product&&product.colour_variants)?product.colour_variants:[];
     const option=Number(colourBtn.dataset.colourOption);if(!product||!variants[option])return;
     selectedCardColours[product.id||product.name]=option;
+    selectedCardImageMode[product.id||product.name]="colour";
     const card=colourBtn.closest(".product-card"),image=card.querySelector(".product-card-main-image");
     if(image){image.src=variants[option].image_url;image.alt=product.name+" - "+variants[option].name;}
     card.querySelectorAll("[data-card-colour]").forEach(function(button){const chosen=button===colourBtn;button.classList.toggle("is-selected",chosen);button.setAttribute("aria-pressed",chosen?"true":"false");});
@@ -284,11 +291,11 @@ grid.addEventListener("click", function(e) {
     if (!product || !designs[option]) return;
     const designKey = product.id || product.name;
     selectedCardDesigns[designKey] = option;
+    selectedCardImageMode[designKey] = "design";
     const card = designBtn.closest(".product-card");
     card.querySelectorAll("[data-card-design]").forEach(function(button){const selected=button===designBtn;button.classList.toggle("is-selected",selected);button.setAttribute("aria-pressed",selected?"true":"false");});
-    const preview = card.querySelector(".card-design-preview");
-    preview.hidden = false;
-    preview.innerHTML = '<img src="' + escapeProductText(designs[option].image_url) + '" alt="Design ' + (option+1) + ' preview"><span>Design ' + (option+1) + '</span>';
+    const mainImage = card.querySelector(".product-card-main-image");
+    if (mainImage) { mainImage.src = designs[option].image_url; mainImage.alt = product.name + " - Design " + (option+1); }
     return;
   }
   const addBtn = e.target.closest("[data-add-cart]");
@@ -328,7 +335,7 @@ grid.addEventListener("click", function(e) {
     return;
   }
   const viewCard = e.target.closest("[data-view-product]");
-  if (viewCard) { const p=products[Number(viewCard.dataset.viewProduct)];showProductDetails(Number(viewCard.dataset.viewProduct),undefined,selectedCardColours[p&&(p.id||p.name)]);return; }
+  if (viewCard) { const p=products[Number(viewCard.dataset.viewProduct)];showProductDetails(Number(viewCard.dataset.viewProduct),selectedCardDesigns[p&&(p.id||p.name)],selectedCardColours[p&&(p.id||p.name)]);return; }
 });
 document.getElementById("filters").addEventListener("click", function(e) {
   const btn = e.target.closest("[data-filter]");
