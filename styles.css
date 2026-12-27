@@ -106,12 +106,12 @@
 .card-colour-area{padding:9px 13px 0;background:#faf8f3}
 .card-colour-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#76664f;margin-bottom:7px}
 .card-colour-buttons{display:flex;flex-wrap:wrap;gap:7px}
-.card-colour-option{width:34px;height:34px;border:1px solid #cfc5b6;border-radius:50%;background:#fff;color:#202b29;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:700 10px "DM Sans",sans-serif;letter-spacing:-.03em}
+.card-colour-option{min-width:54px;min-height:34px;padding:7px 13px;border:1px solid #cfc5b6;border-radius:20px;background:#fff;color:#202b29;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:700 11px "DM Sans",sans-serif;letter-spacing:0;white-space:nowrap}
 .card-colour-option:hover,.card-colour-option.is-selected{border:2px solid #9a805e;background:#eee4d5;box-shadow:0 0 0 2px rgba(154,128,94,.13)}
 .modal-colour-area{width:100%;padding:0 0 12px;background:transparent}
-.modal-colour-area .card-colour-option{width:39px;height:39px}
+.modal-colour-area .card-colour-option{min-height:39px;padding:8px 15px}
 .modal-colour-area small{display:block;margin-top:7px;font-size:11px;color:#77776e}
 .colour-upload-row{display:grid;grid-template-columns:1fr 1.5fr auto;gap:10px;align-items:end;padding:12px;background:#f8f5ef;border:1px solid #e6dfd3;margin:10px 0}
 .colour-upload-row .field{margin:0}
 .colour-upload-row .btn{padding:10px}
-@media(max-width:620px){.card-colour-area{padding:8px 9px 0}.card-colour-option{width:31px;height:31px;font-size:9px}.colour-upload-row{grid-template-columns:1fr}.colour-upload-row .btn{justify-self:start}}
+@media(max-width:620px){.card-colour-area{padding:8px 9px 0}.card-colour-option{min-height:31px;padding:6px 10px;font-size:10px}.colour-upload-row{grid-template-columns:1fr}.colour-upload-row .btn{justify-self:start}}
