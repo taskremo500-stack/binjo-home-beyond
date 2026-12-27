@@ -160,8 +160,8 @@ function showProductDetails(productIndex, preselectedDesignIndex) {
   const p = products[productIndex];
   if (!p) return;
   const photo = p.image
-    ? '<img class="product-modal-image" src="' + escapeProductText(p.image) + '" alt="' + escapeProductText(p.name) + '">'
-    : '<div class="product-modal-placeholder">BINJO</div>';
+    ? '<div class="product-colour-stage"><img class="product-modal-image" src="' + escapeProductText(p.image) + '" alt="' + escapeProductText(p.name) + '"><span class="product-colour-tint" id="productColourTint" aria-hidden="true"></span></div>'
+    : '<div class="product-colour-stage product-colour-placeholder"><div class="product-modal-placeholder">BINJO</div><span class="product-colour-tint" id="productColourTint" aria-hidden="true"></span></div>';
   const inStock = p.stock_status !== "sold_out";
   const stockLabel = inStock ? '<span class="stock-badge in-stock">In stock</span>' : '<span class="stock-badge sold-out">Sold out</span>';
   const printDesigns = Array.isArray(p.print_designs) ? p.print_designs : [];
@@ -170,6 +170,28 @@ function showProductDetails(productIndex, preselectedDesignIndex) {
   const colourPicker = colourOptions.length ? '<label class="colour-picker-label" for="modalProductColour">Choose a colour</label><select id="modalProductColour" class="colour-picker"><option value="">Select a colour</option>' + colourOptions.map(function(c){return '<option value="' + escapeProductText(c) + '">' + escapeProductText(c) + '</option>';}).join("") + '</select>' : "";
   document.getElementById("productModalContent").innerHTML =
     '<div class="product-modal-layout"><div class="product-modal-visual">' + photo + '</div><div class="product-modal-details"><span class="product-category">' + escapeProductText(p.category) + '</span><h2 id="modalProductName">' + escapeProductText(p.name) + '</h2>' + stockLabel + '<p>' + escapeProductText(p.description || "Ask BINJO for more details about this product.") + '</p>' + (p.available_colours ? '<p class="product-modal-colours"><strong>Available colours:</strong> ' + escapeProductText(p.available_colours) + '</p>' : '') + colourPicker + printDesignPicker + '<strong class="product-modal-price">' + (p.price !== null && p.price !== undefined && p.price !== "" ? "KSh " + escapeProductText(p.price) : "Price on enquiry") + '</strong><div class="product-modal-actions"><button class="add-to-cart" id="modalAddToCart" type="button" ' + (inStock ? "" : "disabled") + '>' + (inStock ? "Add to cart +" : "Sold out") + '</button><button class="enquire" id="modalEnquire" type="button">Enquire on WhatsApp ↗</button></div><small>Availability is confirmed by BINJO before an order is accepted.</small></div></div>';
+  const colourSelectForPreview = document.getElementById("modalProductColour");
+  if (colourSelectForPreview) {
+    colourSelectForPreview.addEventListener("change", function() {
+      const tint = document.getElementById("productColourTint");
+      const stage = document.querySelector(".product-colour-stage");
+      const selected = colourSelectForPreview.value;
+      if (tint && stage) {
+        tint.style.backgroundColor = selected || "transparent";
+        tint.classList.toggle("is-visible", Boolean(selected));
+        stage.classList.toggle("has-colour-preview", Boolean(selected));
+      }
+      let note = document.getElementById("colourPreviewNote");
+      if (selected && !note) {
+        note = document.createElement("small");
+        note.id = "colourPreviewNote";
+        note.className = "colour-preview-note";
+        note.textContent = "Colour preview is illustrative; the final shade may vary slightly from the supplier's product.";
+        colourSelectForPreview.insertAdjacentElement("afterend", note);
+      }
+      if (note) note.hidden = !selected;
+    });
+  }
   if (printDesigns.length) {
     document.querySelectorAll("[data-design-index]").forEach(function(button) {
       button.addEventListener("click",function() {
