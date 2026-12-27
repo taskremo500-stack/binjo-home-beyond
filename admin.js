@@ -35,7 +35,7 @@ function addColourVariantRow(){
 function renderSavedColourVariants(){
  $("savedColourVariants").innerHTML=currentColourVariants.length?'<p class="muted">Saved colour photos (kept when you update this product):</p>'+currentColourVariants.map(v=>'<span class="print-design-thumb"><img src="'+escapeHtml(v.image_url)+'" alt="'+escapeHtml(v.name)+'"><small>'+escapeHtml(v.name)+'</small></span>').join(""):"";
 }
-$("addColourVariant").addEventListener("click",addColourVariantRow);
+window.addColourVariantRow = addColourVariantRow;
 async function uploadColourVariants(){
  const rows=Array.from($("colourVariantRows").querySelectorAll(".colour-upload-row")),uploaded=[];
  for(const row of rows){
